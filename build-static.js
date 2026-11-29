@@ -43,6 +43,29 @@ function cacheFallback(cacheName, outName) {
 }
 function copyFile(src, dst) { fs.copyFileSync(src, dst); }
 
+// 全市场 TOP10 榜单：每天最多刷新 1 次（其余栏目保持原有重建频率）。
+// 每次 GitHub Actions 重建约每小时一次，但榜单全市场扫描最耗时且无需高频；
+// 这里按 ranking.json 的 generatedAt 做 24 小时节流，间隔内直接沿用现有榜单。
+const RANKING_DAILY_TTL = 24 * 3600 * 1000;
+
+/**
+ * 判断现有 ranking.json 是否仍在当天刷新周期内。
+ * @returns {{fresh:boolean, ageMs:number, hasTop:boolean}}
+ *   fresh = 有榜单且生成时间距今不足 24 小时（应沿用，不重扫）
+ */
+function rankingFreshness() {
+  try {
+    const p = path.join(OUT_DATA, 'ranking.json');
+    if (!fs.existsSync(p)) return { fresh: false, ageMs: Infinity, hasTop: false };
+    const r = JSON.parse(fs.readFileSync(p, 'utf8'));
+    const hasTop = !!(r && Array.isArray(r.top) && r.top.length);
+    const ageMs = Date.now() - Number(r && r.generatedAt || 0);
+    return { fresh: hasTop && ageMs >= 0 && ageMs < RANKING_DAILY_TTL, ageMs, hasTop };
+  } catch (_) {
+    return { fresh: false, ageMs: Infinity, hasTop: false };
+  }
+}
+
 async function buildBacktest() {
   try {
     data.init();                       // 载入已有缓存（含定时器，已 unref 不阻塞退出）
@@ -65,6 +88,12 @@ async function buildBacktest() {
 }
 
 async function buildRanking() {
+  // 每天只刷新 1 次：24 小时内已有有效榜单则直接沿用，跳过全市场扫描。
+  const f = rankingFreshness();
+  if (f.fresh) {
+    console.log('[build] ranking 沿用今日榜单（' + Math.round(f.ageMs / 3600000) + ' 小时前生成，每日刷新 1 次）');
+    return;
+  }
   try {
     const r = await ranking.compute();
     if (r && Array.isArray(r.top) && r.top.length) writeJson('ranking.json', r);
