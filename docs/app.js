@@ -128,7 +128,7 @@
         '<td class="' + (r.returnPct > 0 ? 'return-pos' : r.returnPct < 0 ? 'return-neg' : '') + '">' + (r.returnPct > 0 ? '+' : '') + r.returnPct.toFixed(2) + '%</td>' +
         '<td class="coin-chg ' + signCls(coinChg) + '">' + (coinChg > 0 ? '+' : '') + coinChg.toFixed(2) + '%</td>' +
         '<td class="col-dd">' + r.maxDrawdownPct.toFixed(2) + '%</td>' +
-        '<td>' + r.trades + '</td>' +
+        '<td>' + ledgerForWindow(coin, currentWindow).length + '</td>' +
         '<td><span class="rank-pill p' + p + '">' + p + '</span></td>' +
         '</tr>';
     }).join('');
@@ -233,6 +233,17 @@
     return Array.from(map.values()).sort((a, b) => (b.ts || 0) - (a.ts || 0));
   }
 
+  // 某币在指定窗口的成交笔数：与「成交明细」完全同口径（同一条完整流水按该窗口时间范围过滤），
+  // 避免回测表格显示 4 笔、下方明细却列出 7 笔这种不一致。
+  function ledgerForWindow(coin, winKey) {
+    const src = coin === 'CORE' ? report : (multiReport && multiReport.coins && multiReport.coins[coin]);
+    if (!src || !src.results) return [];
+    const meta = WINDOW_META[winKey] || WINDOW_META['12m'];
+    const anchorTs = src.generatedAt || (multiReport && multiReport.generatedAt) || Date.now();
+    const fromTs = anchorTs - meta.days * 86400000;
+    return fullLedgerOf(src).filter(t => (t.ts || 0) >= fromTs);
+  }
+
   function renderTrades() {
     // 更新币种切换按钮状态
     document.querySelectorAll('.coin-tab').forEach(b => {
@@ -250,11 +261,8 @@
       return;
     }
     // 基于统一完整流水，按所选区间的时间范围分段截取（最新成交在任何覆盖它的区间都可见）。
-    // 锚点用数据生成时间（与回测窗口口径一致），数据临时未更新时也不会把区间算错。
-    const fullLedger = hasData ? fullLedgerOf(src) : [];
-    const anchorTs = (src && src.generatedAt) || Date.now();
-    const fromTs = anchorTs - meta.days * 86400000;
-    const ledger = fullLedger.filter(t => (t.ts || 0) >= fromTs);
+    // 与回测表格「成交次数」共用 ledgerForWindow，确保两处笔数完全一致。
+    const ledger = hasData ? ledgerForWindow(currentCoin, currentWindow) : [];
     const total = ledger.length;
     const buyTotal = ledger.filter(t => t.side === 'buy').length;
     const srcName = src && src.sourceName ? ' · ' + src.sourceName : '';
