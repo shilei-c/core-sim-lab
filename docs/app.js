@@ -207,36 +207,49 @@
     }
   }
 
+  // 汇总某币全部回测窗口的成交流水：各窗口独立回测、序列不同（例如 7d 有 11-29
+  // 的止损而 12m 没有），这里取并集去重后按时间倒序，作为「完整周期」统一流水，
+  // 保证最新一笔成交在所有时间段都能看到。
+  function fullLedgerOf(src) {
+    const results = (src && src.results) || {};
+    const map = new Map();
+    Object.keys(results).forEach(wk => {
+      (results[wk] || []).forEach(row => {
+        if (row.rule !== 'R1') return;
+        (row.tradeLedger || []).forEach(t => {
+          const key = (t.beijing || t.ts) + '|' + t.side + '|' + t.price;
+          if (!map.has(key)) map.set(key, t);
+        });
+      });
+    });
+    return Array.from(map.values()).sort((a, b) => (b.ts || 0) - (a.ts || 0));
+  }
+
   function renderTrades() {
     // 更新币种切换按钮状态
     document.querySelectorAll('.coin-tab').forEach(b => {
       b.classList.toggle('active', b.dataset.coin === currentCoin);
     });
-    // 成交明细始终展示「完整周期」（最长窗口）的连续流水，不随顶部回测区间切换，
-    // 避免各窗口独立回测导致成交序列不一致、误以为缺少最新成交。
-    const windows = (report && report.windows) || [];
-    const fullWin = windows.reduce((a, w) => (!a || (w.days || 0) > (a.days || 0)) ? w : a, null);
-    const fullKey = fullWin ? fullWin.key : '12m';
-    const r1 = coinResult(currentCoin, fullKey);
-    $('tradesTitle').textContent = '完整周期 · ' + currentCoin + '/USDT 自由模式成交明细';
     const src = currentCoin === 'CORE' ? report : (multiReport && multiReport.coins && multiReport.coins[currentCoin]);
+    const hasData = !!(src && src.results);
+    $('tradesTitle').textContent = '完整周期 · ' + currentCoin + '/USDT 自由模式成交明细';
 
     // 附加币首次同步中
-    if (!r1 && currentCoin !== 'CORE' && multiReport && multiReport.status === 'computing') {
+    if (!hasData && currentCoin !== 'CORE' && multiReport && multiReport.status === 'computing') {
       $('tradesMeta').textContent = '数据同步中…';
       $('tradesBody').innerHTML = '<tr><td colspan="5" class="trades-empty">' + currentCoin + ' 数据首次同步中，请稍候…</td></tr>';
       return;
     }
-    const ledger = (r1 && r1.tradeLedger) ? r1.tradeLedger : [];
-    const total = (r1 && r1.ledgerTotal != null) ? r1.ledgerTotal : ledger.length;
-    const buyTotal = (r1 && r1.buyTotal != null) ? r1.buyTotal : 0;
+    const ledger = hasData ? fullLedgerOf(src) : [];
+    const total = ledger.length;
+    const buyTotal = ledger.filter(t => t.side === 'buy').length;
     const srcName = src && src.sourceName ? ' · ' + src.sourceName : '';
-    const liveNote = (r1 && r1.livePriceApplied > 0) ? ' · 最近一笔已按实时价 ' + fmtPrice(r1.livePriceApplied) + ' 重算' : '';
+    const liveNote = (src && src.livePriceApplied > 0) ? ' · 最近一笔已按实时价 ' + fmtPrice(src.livePriceApplied) + ' 重算' : '';
     $('tradesMeta').textContent = '共 ' + total + ' 笔成交 · 其中买入 ' + buyTotal + ' 笔' + srcName + liveNote;
 
     const body = $('tradesBody');
     if (!ledger.length) {
-      body.innerHTML = '<tr><td colspan="5" class="trades-empty">' + (r1 ? '该区间暂无成交记录' : '数据加载中…') + '</td></tr>';
+      body.innerHTML = '<tr><td colspan="5" class="trades-empty">' + (hasData ? '该周期暂无成交记录' : '数据加载中…') + '</td></tr>';
       return;
     }
     body.innerHTML = ledger.map(t => {
