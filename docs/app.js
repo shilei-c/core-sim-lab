@@ -212,9 +212,13 @@
     document.querySelectorAll('.coin-tab').forEach(b => {
       b.classList.toggle('active', b.dataset.coin === currentCoin);
     });
-    const r1 = coinResult(currentCoin, currentWindow);
-    const w = (report && report.windows || []).find(x => x.key === currentWindow);
-    $('tradesTitle').textContent = (w ? w.label : '') + ' · ' + currentCoin + '/USDT 自由模式成交明细';
+    // 成交明细始终展示「完整周期」（最长窗口）的连续流水，不随顶部回测区间切换，
+    // 避免各窗口独立回测导致成交序列不一致、误以为缺少最新成交。
+    const windows = (report && report.windows) || [];
+    const fullWin = windows.reduce((a, w) => (!a || (w.days || 0) > (a.days || 0)) ? w : a, null);
+    const fullKey = fullWin ? fullWin.key : '12m';
+    const r1 = coinResult(currentCoin, fullKey);
+    $('tradesTitle').textContent = '完整周期 · ' + currentCoin + '/USDT 自由模式成交明细';
     const src = currentCoin === 'CORE' ? report : (multiReport && multiReport.coins && multiReport.coins[currentCoin]);
 
     // 附加币首次同步中
