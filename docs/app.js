@@ -146,6 +146,14 @@
     { key: '6m', label: '6个月' },
     { key: '12m', label: '12个月' }
   ];
+  // 成交明细按所选区间分段展示时使用的天数与标题（各窗口共用一套，附加币数据无 windows 字段）
+  const WINDOW_META = {
+    '7d': { days: 7, label: '最近 1 周' },
+    '1m': { days: 30, label: '最近 1 个月' },
+    '3m': { days: 90, label: '最近 3 个月' },
+    '6m': { days: 180, label: '最近 6 个月' },
+    '12m': { days: 365, label: '最近 12 个月' }
+  };
   function renderScoreTable() {
     const body = $('scoreBody');
     if (!body) return;
@@ -232,7 +240,8 @@
     });
     const src = currentCoin === 'CORE' ? report : (multiReport && multiReport.coins && multiReport.coins[currentCoin]);
     const hasData = !!(src && src.results);
-    $('tradesTitle').textContent = '完整周期 · ' + currentCoin + '/USDT 自由模式成交明细';
+    const meta = WINDOW_META[currentWindow] || WINDOW_META['12m'];
+    $('tradesTitle').textContent = meta.label + ' · ' + currentCoin + '/USDT 自由模式成交明细';
 
     // 附加币首次同步中
     if (!hasData && currentCoin !== 'CORE' && multiReport && multiReport.status === 'computing') {
@@ -240,7 +249,12 @@
       $('tradesBody').innerHTML = '<tr><td colspan="5" class="trades-empty">' + currentCoin + ' 数据首次同步中，请稍候…</td></tr>';
       return;
     }
-    const ledger = hasData ? fullLedgerOf(src) : [];
+    // 基于统一完整流水，按所选区间的时间范围分段截取（最新成交在任何覆盖它的区间都可见）。
+    // 锚点用数据生成时间（与回测窗口口径一致），数据临时未更新时也不会把区间算错。
+    const fullLedger = hasData ? fullLedgerOf(src) : [];
+    const anchorTs = (src && src.generatedAt) || Date.now();
+    const fromTs = anchorTs - meta.days * 86400000;
+    const ledger = fullLedger.filter(t => (t.ts || 0) >= fromTs);
     const total = ledger.length;
     const buyTotal = ledger.filter(t => t.side === 'buy').length;
     const srcName = src && src.sourceName ? ' · ' + src.sourceName : '';
