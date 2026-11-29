@@ -215,22 +215,24 @@
     }
   }
 
-  // 汇总某币全部回测窗口的成交流水：各窗口独立回测、序列不同（例如 7d 有 11-29
-  // 的止损而 12m 没有），这里取并集去重后按时间倒序，作为「完整周期」统一流水，
-  // 保证最新一笔成交在所有时间段都能看到。
+  // 成交明细以「连续回测」为准：取最长窗口（12m）从历史连续跑到现在的成交流水，
+  // 与信号面板（replayState 全量回放）口径一致，持仓状态才不会两边打架。
+  // 不再用各窗口独立回测的并集——那会产生「7d 有 11-27 买入、12m 没有」这类
+  // 人造分歧（策略真实路径里那笔并不存在）。
   function fullLedgerOf(src) {
     const results = (src && src.results) || {};
-    const map = new Map();
-    Object.keys(results).forEach(wk => {
-      (results[wk] || []).forEach(row => {
-        if (row.rule !== 'R1') return;
-        (row.tradeLedger || []).forEach(t => {
-          const key = (t.beijing || t.ts) + '|' + t.side + '|' + t.price;
-          if (!map.has(key)) map.set(key, t);
-        });
-      });
+    let bestKey = null, bestDays = -1;
+    Object.keys(WINDOW_META).forEach(wk => {
+      if (results[wk] && WINDOW_META[wk].days > bestDays) {
+        bestDays = WINDOW_META[wk].days;
+        bestKey = wk;
+      }
     });
-    return Array.from(map.values()).sort((a, b) => (b.ts || 0) - (a.ts || 0));
+    if (!bestKey) return [];
+    const rows = results[bestKey] || [];
+    const r1 = rows.find(r => r.rule === 'R1') || rows[0];
+    if (!r1) return [];
+    return (r1.tradeLedger || []).slice().sort((a, b) => (b.ts || 0) - (a.ts || 0));
   }
 
   // 某币在指定窗口的成交笔数：与「成交明细」完全同口径（同一条完整流水按该窗口时间范围过滤），
