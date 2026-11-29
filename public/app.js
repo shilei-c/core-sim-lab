@@ -82,7 +82,7 @@
     if (reqPulls) reqPulls.textContent = s.requiredPullsPerDay || 5;
 
     const log = $('pullLog');
-    const pulls = s.recentPulls || [];
+    const pulls = (s.recentPulls || []).slice(0, 5);
     if (!pulls.length) { log.textContent = '暂无采集记录'; }
     else {
       log.innerHTML = pulls.map(p => {
