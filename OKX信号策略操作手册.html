@@ -218,7 +218,7 @@ plotshape(death,  "死叉卖", shape.triangledown, location.abovebar, color=colo
   <div class="card note">
     <table>
       <tr><th>问题</th><th>说明</th></tr>
-      <tr><td>只支持永续合约</td><td>OKX 官方 FAQ 明确：Signal Bot 目前不支持现货、杠杆理财和交割合约。六币里若某币没有永续合约，就无法用这条路。</td></tr>
+      <tr><td>只支持永续合约</td><td>OKX 官方 FAQ 明确：Signal Bot 目前不支持现货、杠杆理财和交割合约。五币里若某币没有永续合约，就无法用这条路。</td></tr>
       <tr><td>Webhook 要付费</td><td>TradingView 免费版不能发 Webhook，需 Essential 及以上（约 $12.95/月起，按年付）。OKX 与 TradingView 有合作，达标交易量可能获赠 Plus 套餐。</td></tr>
       <tr><td>一信号一机器人</td><td>每个信号只能绑定一个机器人；一个机器人可加多个交易对。不同币共用一套参数，无法逐币分别优化。</td></tr>
       <tr><td>止损非逐笔实时</td><td>Pine 的止损依赖 K 线收盘或实时 bar 刷新，可能与交易所逐笔挂单的触发价、时点不同；剧烈行情下差异会被放大。</td></tr>
@@ -228,7 +228,7 @@ plotshape(death,  "死叉卖", shape.triangledown, location.abovebar, color=colo
 
   <h2>更省事的替代方案</h2>
   <div class="card">
-    <p>如果只想按这套规则<b>手动</b>操作、不想碰合约和付费订阅：直接用你网站顶部的<b>实时信号面板</b>——它已经把同一套规则推进到当前，给出六币"买/卖/持有/观望"、持仓成本、ATR 止损位、移动止损位、距止损百分比和 4H 收盘倒计时。</p>
+    <p>如果只想按这套规则<b>手动</b>操作、不想碰合约和付费订阅：直接用你网站顶部的<b>实时信号面板</b>——它已经把同一套规则推进到当前，给出五币"买/卖/持有/观望"、持仓成本、ATR 止损位、移动止损位、距止损百分比和 4H 收盘倒计时。</p>
     <p>看点亮的<b>「已收盘确认」</b>信号，在 OKX <b>现货</b>手动下单，止损位照面板数字设。这样和回测口径一致（现货、无杠杆），也没有强平风险，代价是要自己下单、盯止损。</p>
   </div>
 
