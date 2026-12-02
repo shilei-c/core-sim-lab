@@ -9,7 +9,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>CORE 模拟交易实验室</title>
-<link rel="stylesheet" href="/styles.css?v=20261130a">
+<link rel="stylesheet" href="/styles.css?v=20261203a">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🪙</text></svg>">
 </head>
 <body>
@@ -142,15 +142,6 @@
       <div class="signal-foot">信号为策略虚拟推演，非实盘交易指令。当前进行中 K 线尚未收盘，其收盘价变化可能导致信号反转；"已收盘确认"才是稳定信号。据此操作风险自负，不构成投资建议。</div>
     </section>
 
-    <!-- 概览 -->
-    <section class="overview">
-      <div class="card stat-card">
-        <div class="stat-label">行情采集（今日）</div>
-        <div id="pullsToday" class="stat-value big">数据加载中<span class="unit"> 次</span></div>
-        <div class="stat-foot">云端每 15 分钟自动采集并重跑回测</div>
-      </div>
-    </section>
-
     <!-- 窗口切换 -->
     <section class="section-head">
       <div>
@@ -182,6 +173,36 @@
           <tbody id="resultBody"></tbody>
         </table>
       </div>
+    </section>
+
+    <!-- 自由模式成交明细 -->
+    <section class="section-head">
+      <div>
+        <h2>自由模式 · 每次成交明细</h2>
+        <p class="section-sub">逐笔虚拟成交的时间与价格（北京时间 UTC+8）· 按上方所选区间分段展示 · 连续回测口径，持仓状态与实时信号面板一致 · CORE / MMT / MERL / BABY / STX 可切换</p>
+      </div>
+    </section>
+    <section class="card trades-card">
+      <div class="card-head">
+        <h3 id="tradesTitle">每次成交明细</h3>
+        <span id="tradesMeta" class="muted-note">数据加载中</span>
+      </div>
+      <div class="coin-switch" id="coinSwitch" role="tablist" aria-label="成交明细币种">
+        <button class="coin-tab active" data-coin="CORE" role="tab">CORE</button>
+        <button class="coin-tab" data-coin="MMT" role="tab">MMT</button>
+        <button class="coin-tab" data-coin="MERL" role="tab">MERL</button>
+        <button class="coin-tab" data-coin="BABY" role="tab">BABY</button>
+        <button class="coin-tab" data-coin="STX" role="tab">STX</button>
+      </div>
+      <div class="table-scroll trades-scroll">
+        <table class="data-table trades-table">
+          <thead>
+            <tr><th>成交时间（北京）</th><th>方向</th><th>成交价</th><th>数量</th><th>信号原因</th></tr>
+          </thead>
+          <tbody id="tradesBody"></tbody>
+        </table>
+      </div>
+      <div class="signal-foot">按所选回测区间统计，最新成交排最前。买入时间为策略虚拟成交时刻，价格为含滑点的模拟成交价，仅用于研究参考，不构成投资建议。</div>
     </section>
 
     <!-- 多币综合积分榜 -->
@@ -218,7 +239,7 @@
     <section class="section-head">
       <div>
         <h2>买入时点参考</h2>
-        <p class="section-sub">激进版策略内核说明 · 逐笔成交见下方明细栏目</p>
+        <p class="section-sub">激进版策略内核说明 · 逐笔成交见上方明细栏目</p>
       </div>
     </section>
     <section class="card signals-card">
@@ -227,36 +248,6 @@
         <span id="strategyNote" class="strategy-note">数据加载中</span>
       </div>
       <div id="signalList" class="signal-list">加载中…</div>
-    </section>
-
-    <!-- 自由模式成交明细 -->
-    <section class="section-head">
-      <div>
-        <h2>自由模式 · 每次成交明细</h2>
-        <p class="section-sub">逐笔虚拟成交的时间与价格（北京时间 UTC+8）· 按上方所选区间分段展示 · 连续回测口径，持仓状态与实时信号面板一致 · CORE / MMT / MERL / BABY / STX 可切换</p>
-      </div>
-    </section>
-    <section class="card trades-card">
-      <div class="card-head">
-        <h3 id="tradesTitle">每次成交明细</h3>
-        <span id="tradesMeta" class="muted-note">数据加载中</span>
-      </div>
-      <div class="coin-switch" id="coinSwitch" role="tablist" aria-label="成交明细币种">
-        <button class="coin-tab active" data-coin="CORE" role="tab">CORE</button>
-        <button class="coin-tab" data-coin="MMT" role="tab">MMT</button>
-        <button class="coin-tab" data-coin="MERL" role="tab">MERL</button>
-        <button class="coin-tab" data-coin="BABY" role="tab">BABY</button>
-        <button class="coin-tab" data-coin="STX" role="tab">STX</button>
-      </div>
-      <div class="table-scroll trades-scroll">
-        <table class="data-table trades-table">
-          <thead>
-            <tr><th>成交时间（北京）</th><th>方向</th><th>成交价</th><th>数量</th><th>信号原因</th></tr>
-          </thead>
-          <tbody id="tradesBody"></tbody>
-        </table>
-      </div>
-      <div class="signal-foot">按所选回测区间统计，最新成交排最前。买入时间为策略虚拟成交时刻，价格为含滑点的模拟成交价，仅用于研究参考，不构成投资建议。</div>
     </section>
 
     <!-- 全市场 TOP10 -->
@@ -297,6 +288,15 @@
       </div>
     </section>
 
+    <!-- 概览 -->
+    <section class="overview">
+      <div class="card stat-card">
+        <div class="stat-label">行情采集（今日）</div>
+        <div id="pullsToday" class="stat-value big">数据加载中<span class="unit"> 次</span></div>
+        <div class="stat-foot">云端每 15 分钟自动采集并重跑回测</div>
+      </div>
+    </section>
+
     <!-- 采集日志 -->
     <section class="card log-card">
       <div class="card-head"><h3>后台自动采集日志</h3><span class="muted-note">最近 5 次</span></div>
@@ -319,7 +319,7 @@
 </div>
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
-<script src="/engine.js?v=20261130a"></script>
-<script src="/app.js?v=20261130a"></script>
+<script src="/engine.js?v=20261203a"></script>
+<script src="/app.js?v=20261203a"></script>
 </body>
 </html>
