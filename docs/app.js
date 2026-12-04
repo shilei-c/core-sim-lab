@@ -211,7 +211,7 @@
     // 按用户要求：不再逐条显示买入时点记录，引导至下方完整成交明细栏目
     const list = $('signalList');
     if (list) {
-      list.innerHTML = '<div class="signal-empty">逐笔买入时间与价格请查看下方「自由模式 · 每次成交明细」栏目</div>';
+      list.innerHTML = '<div class="signal-empty">逐笔买入时间与价格请查看上方「自由模式 · 每次成交明细」栏目</div>';
     }
   }
 
