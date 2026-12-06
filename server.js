@@ -110,19 +110,19 @@ const server = http.createServer(async (req, res) => {
       return json(res, 200, ranking.get(force));
     }
 
-    // 附加币种（MMT / MERL / BABY / STX）多窗口回测：与 CORE 结构一致，供收益总览与成交明细使用
+    // 附加币种（MMT / MERL / BABY / STX / ZBCN）多窗口回测：与 CORE 结构一致，供收益总览与成交明细使用
     if (pathname === '/api/multicoin') {
       const force = urlObj.searchParams.get('refresh') === '1';
       return json(res, 200, multicoin.get(force));
     }
 
-    // 顶部行情条：MMT / MERL / BABY / STX 实时价格与 24h 涨跌（多源降级，独立缓存）
+    // 顶部行情条：MMT / MERL / BABY / STX / ZBCN 实时价格与 24h 涨跌（多源降级，独立缓存）
     if (pathname === '/api/live-ticker') {
       const force = urlObj.searchParams.get('refresh') === '1';
       return json(res, 200, liveTicker.get(force));
     }
 
-    // 实时交易信号（五币）：当前动作、持仓与风控线、K线收盘倒计时
+    // 实时交易信号（各币）：当前动作、持仓与风控线、K线收盘倒计时
     if (pathname === '/api/signal') {
       const force = urlObj.searchParams.get('refresh') === '1';
       return json(res, 200, signal.get(force));

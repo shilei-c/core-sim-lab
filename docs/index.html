@@ -9,7 +9,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>CORE 模拟交易实验室</title>
-<link rel="stylesheet" href="styles.css?v=20261204a">
+<link rel="stylesheet" href="styles.css?v=20261206a">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🪙</text></svg>">
 </head>
 <body>
@@ -34,7 +34,7 @@
   </header>
 
   <main class="container">
-    <!-- 行情条：CORE 与四个附加币实时行情 -->
+    <!-- 行情条：CORE 与五个附加币实时行情 -->
     <section class="ticker-card card">
       <div class="ticker-item">
         <div class="ticker-info">
@@ -86,6 +86,16 @@
           <div id="stxChange" class="ticker-change">数据加载中</div>
         </div>
       </div>
+      <div class="ticker-item">
+        <div class="ticker-info">
+          <div class="pair-name">ZBCN / USDT</div>
+          <div id="zbcnSource" class="pair-sub">实时行情</div>
+        </div>
+        <div class="ticker-right">
+          <div id="zbcnPrice" class="ticker-price">数据加载中</div>
+          <div id="zbcnChange" class="ticker-change">数据加载中</div>
+        </div>
+      </div>
     </section>
 
     <!-- 实时交易信号 -->
@@ -103,6 +113,7 @@
           <button class="coin-tab" data-coin="MERL" role="tab">MERL</button>
           <button class="coin-tab" data-coin="BABY" role="tab">BABY</button>
           <button class="coin-tab" data-coin="STX" role="tab">STX</button>
+          <button class="coin-tab" data-coin="ZBCN" role="tab">ZBCN</button>
         </div>
         <div id="signalMeta" class="muted-note">加载中…</div>
       </div>
@@ -146,7 +157,7 @@
     <section class="section-head">
       <div>
         <h2>策略收益总览</h2>
-        <p class="section-sub">CORE / MMT / MERL / BABY / STX 五币并列 · 同一自由模式信号内核 · 区间收益＝期末金额（价格×持仓数量＋现金）÷ 期初金额 − 1 · 排名按超额收益（区间收益 − 币价涨跌）由高到低 · 每 15 分钟自动刷新</p>
+        <p class="section-sub">CORE / MMT / MERL / BABY / STX / ZBCN 六币并列 · 同一自由模式信号内核 · 区间收益＝期末金额（价格×持仓数量＋现金）÷ 期初金额 − 1 · 排名按超额收益（区间收益 − 币价涨跌）由高到低 · 每 15 分钟自动刷新</p>
       </div>
     </section>
     <div class="segmented" id="windowTabs" role="tablist" aria-label="回测区间">
@@ -179,7 +190,7 @@
     <section class="section-head">
       <div>
         <h2>自由模式 · 每次成交明细</h2>
-        <p class="section-sub">逐笔虚拟成交的时间与价格（北京时间 UTC+8）· 按上方所选区间分段展示 · 连续回测口径，持仓状态与实时信号面板一致 · CORE / MMT / MERL / BABY / STX 可切换</p>
+        <p class="section-sub">逐笔虚拟成交的时间与价格（北京时间 UTC+8）· 按上方所选区间分段展示 · 连续回测口径，持仓状态与实时信号面板一致 · CORE / MMT / MERL / BABY / STX / ZBCN 可切换</p>
       </div>
     </section>
     <section class="card trades-card">
@@ -193,6 +204,7 @@
         <button class="coin-tab" data-coin="MERL" role="tab">MERL</button>
         <button class="coin-tab" data-coin="BABY" role="tab">BABY</button>
         <button class="coin-tab" data-coin="STX" role="tab">STX</button>
+        <button class="coin-tab" data-coin="ZBCN" role="tab">ZBCN</button>
       </div>
       <div class="table-scroll trades-scroll">
         <table class="data-table trades-table">
@@ -208,7 +220,7 @@
     <!-- 多币综合积分榜 -->
     <section class="card table-card score-card">
       <div class="card-head">
-        <h3>五币综合积分榜</h3>
+        <h3>六币综合积分榜</h3>
         <span id="scoreMeta" class="muted-note">五区间累计 · 满分 30 分</span>
       </div>
       <div class="table-scroll">
@@ -221,7 +233,7 @@
           <tbody id="scoreBody"><tr><td colspan="8" style="text-align:center;padding:20px;color:var(--sub)">回测数据加载中…</td></tr></tbody>
         </table>
       </div>
-      <div class="signal-foot">每个区间按超额收益（区间收益 − 币价涨跌）排名计分：第 1 名 5 分、第 2 名 4 分、第 3 名 3 分、第 4 名 2 分、第 5 名 1 分；五区间得分累加为总分（满分 25 分），总分越高综合排名越靠前。</div>
+      <div class="signal-foot">每个区间按超额收益（区间收益 − 币价涨跌）排名计分：第 1 名 6 分、第 2 名 5 分、第 3 名 4 分、第 4 名 3 分、第 5 名 2 分、第 6 名 1 分；五区间得分累加为总分（满分 30 分），总分越高综合排名越靠前。</div>
     </section>
 
     <!-- 图表 -->
@@ -279,7 +291,7 @@
 
     <!-- 规则说明 -->
     <section class="section-head">
-      <div><h2>策略规则</h2><p class="section-sub">「激进版」信号内核：EMA8/21 金叉入场 + 顺势加仓 + 2.2ATR 止损 + 12% 移动止损 + 卖出冷却约2.7天（基于近一年/半年/3月五币回测寻优，兼顾收益与稳健性）</p></div>
+      <div><h2>策略规则</h2><p class="section-sub">「激进版」信号内核：EMA8/21 金叉入场 + 顺势加仓 + 2.2ATR 止损 + 12% 移动止损 + 卖出冷却约2.7天（基于近一年/半年/3月六币回测寻优，兼顾收益与稳健性）</p></div>
     </section>
     <section class="card rules-card">
       <div class="rule-row">
@@ -320,7 +332,7 @@
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script>window.STATIC_SITE=true;</script>
-<script src="engine.js?v=20261204a"></script>
-<script src="app.js?v=20261204a"></script>
+<script src="engine.js?v=20261206a"></script>
+<script src="app.js?v=20261206a"></script>
 </body>
 </html>
