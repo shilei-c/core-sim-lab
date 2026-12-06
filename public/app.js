@@ -2,7 +2,7 @@
 (function () {
   const $ = id => document.getElementById(id);
   let report = null;
-  let multiReport = null;            // MMT / MERL / BABY / STX / ZBCN 回测数据
+  let multiReport = null;            // MMT / MERL / BABY / STX 回测数据
   let marketData = null;
   let marketPollCount = 0;
   let multiPollCount = 0;
@@ -13,8 +13,8 @@
   let directCandles = {};            // 浏览器直连拉取的K线缓存 {coin: candles}
   const COLORS = { R1: '#0a84ff' };
   const NAMES = { R1: '自由模式' };
-  const COIN_COLORS = { CORE: '#0a84ff', MMT: '#bf5af2', MERL: '#ff9f0a', BABY: '#30d158', STX: '#ff453a', ZBCN: '#00b8d9' };
-  const COINS = ['CORE', 'MMT', 'MERL', 'BABY', 'STX', 'ZBCN'];
+  const COIN_COLORS = { CORE: '#0a84ff', MMT: '#bf5af2', MERL: '#ff9f0a', BABY: '#30d158', STX: '#ff453a' };
+  const COINS = ['CORE', 'MMT', 'MERL', 'BABY', 'STX'];
 
   function toast(msg) {
     const t = $('toast'); t.textContent = msg; t.classList.add('show');
@@ -358,7 +358,7 @@
     }
   }
 
-  /** 加载附加币（MMT / MERL / BABY / STX / ZBCN）回测数据；首次后台同步时轮询直到就绪 */
+  /** 加载附加币（MMT / MERL / BABY / STX）回测数据；首次后台同步时轮询直到就绪 */
   async function loadMulti(force) {
     try {
       const d = await api('/api/multicoin' + (force ? '?refresh=1' : ''));
@@ -483,8 +483,7 @@
       { sym: 'MMT', price: 'mmtPrice', change: 'mmtChange', src: 'mmtSource' },
       { sym: 'MERL', price: 'merlPrice', change: 'merlChange', src: 'merlSource' },
       { sym: 'BABY', price: 'babyPrice', change: 'babyChange', src: 'babySource' },
-      { sym: 'STX', price: 'stxPrice', change: 'stxChange', src: 'stxSource' },
-      { sym: 'ZBCN', price: 'zbcnPrice', change: 'zbcnChange', src: 'zbcnSource' }
+      { sym: 'STX', price: 'stxPrice', change: 'stxChange', src: 'stxSource' }
     ];
     for (const m of map) {
       const c = d.coins && d.coins[m.sym];
@@ -826,7 +825,7 @@
     const delay = Math.max(1000, target - bjNow);
     setTimeout(async () => {
       try { await loadBacktest(); toast('收益数据已按每 15 分钟定时自动刷新'); } catch (_) {}
-      loadMulti(true);                               // 同步刷新 MMT / MERL / BABY / STX / ZBCN 回测
+      loadMulti(true);                               // 同步刷新 MMT / MERL / BABY / STX 回测
       loadLiveTickers();                             // 同步刷新实时价格
       loadSignal();                                  // 同步刷新实时交易信号
       schedulePeriodicBacktest();                    // 调度下一次
