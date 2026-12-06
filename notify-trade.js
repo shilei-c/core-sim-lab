@@ -2,9 +2,9 @@
 /**
  * 多币成交明细变动监控 → 个人微信推送（多通道自动识别）
  *
- * 监控币种：CORE / MMT，每币独立指纹、互不干扰。
+ * 监控币种：CORE / MMT / STX，每币独立指纹、互不干扰。
  *  1. CORE 读 docs/data/backtest.json 的 12m 窗口最新成交；
- *     MMT 读 docs/data/multicoin.json 对应币种的 12m 窗口最新成交。
+ *     MMT / STX 读 docs/data/multicoin.json 对应币种的 12m 窗口最新成交。
  *  2. 用 "时间戳_方向" 作为成交指纹（价格会随实时价微调，不进指纹以免重复推送）。
  *  3. 与状态文件 data/trade-notify-state.json 中该币的已推送指纹对比：
  *     - 首次运行（无该币记录）：推送一条「当前最新成交」并记为基线，便于确认纳入监控；
@@ -34,7 +34,7 @@ const ROOT = __dirname;
 const BACKTEST = path.join(ROOT, 'docs', 'data', 'backtest.json');
 const MULTICOIN = path.join(ROOT, 'docs', 'data', 'multicoin.json');
 const STATE_FILE = path.join(ROOT, 'data', 'trade-notify-state.json');
-const COINS = ['CORE', 'MMT'];
+const COINS = ['CORE', 'MMT', 'STX'];
 const DRY_RUN = process.env.DRY_RUN === '1';
 const SKIP_BASELINE_PUSH = process.env.SKIP_BASELINE_PUSH === '1';
 
@@ -247,6 +247,6 @@ function loadState() {
     console.log('[notify] 状态已更新:', Object.keys(next.coins).join(', '));
   }
 
-  if (!anyChanged) console.log('[notify] CORE / MMT 成交均未变化，无需推送');
+  if (!anyChanged) console.log('[notify] CORE / MMT / STX 成交均未变化，无需推送');
   if (anyFailed) process.exitCode = 1;   // 让 Actions 步骤失败便于发现；失败的币状态不更新，下次重试
 })();
