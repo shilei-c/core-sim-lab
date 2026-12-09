@@ -196,7 +196,10 @@
       const oldQty = qty;
       qty += amount;
       lastBuyPrice = (oldQty * lastBuyPrice + amount * execPx) / qty;
-      if (price > peakPrice) peakPrice = price;
+      // 新开仓时以本次买入价为移动止损基准；避免沿用上一轮残留的 peakPrice，
+      // 否则会出现「刚买入就被旧高点判定回撤 12%」的同根K线假交易。
+      if (oldQty <= 0) peakPrice = price;
+      else if (price > peakPrice) peakPrice = price;
       trades++;
       const rec = Object.assign(timeFields(ts), {
         price: +execPx.toFixed(8), amount: +amount.toFixed(4), reason: reason || '信号买入'
@@ -240,19 +243,23 @@
 
       // 1) 信号交易：空仓且不在冷却期则满仓介入；持仓且出现新买点、浮盈则顺势加仓
       const canEnter = cooldownLeft <= 0;
+      let boughtThisBar = false;
       if (sig === 1 && qty === 0 && canEnter) {
-        buy(px, c.t, 0.98, why);
+        boughtThisBar = buy(px, c.t, 0.98, why);
         addOnCount = 0;
       } else if (sig === 1 && qty > 0 && addOnCount < MAX_ADD && px > lastBuyPrice * 1.01) {
         // 顺势金字塔加仓：用剩余现金的一半
-        if (buy(px, c.t, 0.5, why + '·加仓')) addOnCount++;
+        boughtThisBar = buy(px, c.t, 0.5, why + '·加仓');
+        if (boughtThisBar) addOnCount++;
       } else if (sig === -1 && qty > 0) {
         sell(px, c.t, 1, why);
         addOnCount = 0;
       }
 
       // 2) 风控：ATR 止损 + 移动止损（从持仓最高价回撤 TRAILING_STOP）
-      if (qty > 0) {
+      // 本根K线刚买入/加仓时跳过止损：同一根K线只有一个收盘价，不可能刚买入就回撤 12%，
+      // 否则会产生「买入价 > 卖出价、瞬时亏 0.06% 手续费滑点」的假成交。
+      if (qty > 0 && !boughtThisBar) {
         let stopped = false;
         if (A[i] != null && px < lastBuyPrice - ATR_STOP * A[i]) {
           stopped = sell(px, c.t, 1, 'ATR止损');
@@ -261,8 +268,8 @@
           stopped = sell(px, c.t, 1, '移动止损');
         }
         if (stopped) addOnCount = 0;
-        if (px > peakPrice) peakPrice = px;
       }
+      if (qty > 0 && px > peakPrice) peakPrice = px;
       if (cooldownLeft > 0) cooldownLeft--;
 
       const eq = equityAt(px);
@@ -349,7 +356,9 @@
         const eqPts = (full.equityCurve || []).filter(p => p.t >= from);
         const pxPts = (full.priceCurve || []).filter(p => p.t >= from);
         const led = ledger.filter(t => (t.ts || 0) >= from)
-          .slice().sort((a, b) => b.ts - a.ts);
+          .map((t, i) => ({ t, i }))
+          .sort((a, b) => (b.t.ts - a.t.ts) || (b.i - a.i))  // 同 ts 时后发生的在前（含索引兜底，顺序稳定）
+          .map(x => x.t);
 
         // 收益 = 窗口期末账户金额 ÷ 窗口期初账户金额 − 1（市值金额法）
         const startEq = eqPts.length ? eqPts[0].v : INITIAL_CAPITAL;
@@ -451,7 +460,9 @@
         const oldQty = qty;
         qty += amount;
         lastBuyPrice = (oldQty * lastBuyPrice + amount * execPx) / qty;
-        if (px > peakPrice) peakPrice = px;
+        // 新开仓以本次买入价为移动止损基准，避免残留旧高点导致同根K线假止损
+        if (oldQty <= 0) peakPrice = px;
+        else if (px > peakPrice) peakPrice = px;
         decision = Object.assign(timeFields(c.t), {
           action: type, reason, price: +execPx.toFixed(8)
         });
@@ -473,23 +484,26 @@
       }
 
       const canEnter = cooldownLeft <= 0;
+      let boughtThisBar = false;
       if (sig === 1 && qty === 0 && canEnter) {
-        buy(0.98, why, 'BUY');
+        boughtThisBar = buy(0.98, why, 'BUY');
         addOnCount = 0;
       } else if (sig === 1 && qty > 0 && addOnCount < MAX_ADD && px > lastBuyPrice * 1.01) {
-        if (buy(0.5, why + '·加仓', 'ADD')) addOnCount++;
+        boughtThisBar = buy(0.5, why + '·加仓', 'ADD');
+        if (boughtThisBar) addOnCount++;
       } else if (sig === -1 && qty > 0) {
         sell(why, 'SELL');
         addOnCount = 0;
       }
 
-      if (qty > 0) {
+      // 本根K线刚买入/加仓时跳过止损，与回测主循环口径一致（避免同根假交易）
+      if (qty > 0 && !boughtThisBar) {
         let stopped = false;
         if (A[i] != null && px < lastBuyPrice - ATR_STOP * A[i]) stopped = sell('ATR止损', 'SELL');
         if (!stopped && peakPrice > 0 && px < peakPrice * (1 - TRAILING_STOP)) stopped = sell('移动止损', 'SELL');
         if (stopped) addOnCount = 0;
-        if (px > peakPrice) peakPrice = px;
       }
+      if (qty > 0 && px > peakPrice) peakPrice = px;
       if (cooldownLeft > 0) cooldownLeft--;
 
       if (!decision) {
