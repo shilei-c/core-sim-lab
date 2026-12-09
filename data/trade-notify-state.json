@@ -2,34 +2,32 @@
   "version": 2,
   "coins": {
     "CORE": {
-      "fingerprint": "1795377600000_sell",
-      "beijing": "2026-11-23 04:00",
-      "side": "sell",
-      "price": 0.01003799,
-      "notifiedAt": 1795741593140,
+      "fingerprint": "1796760000000_buy",
+      "beijing": "2026-12-09 04:00",
+      "side": "buy",
+      "price": 0.00616685,
+      "notifiedAt": 1796778650190,
       "channel": "Server酱（个人微信）",
       "message": "已推送"
     },
     "MMT": {
-      "fingerprint": "1795507200000_sell",
-      "beijing": "2026-11-24 16:00",
-      "side": "sell",
-      "price": 0.23462959,
-      "note": "首次推送的基线成交",
-      "notifiedAt": 1796363484923,
+      "fingerprint": "1796731200000_buy",
+      "beijing": "2026-12-08 20:00",
+      "side": "buy",
+      "price": 0.10713213,
+      "notifiedAt": 1796778651616,
       "channel": "Server酱（个人微信）",
       "message": "已推送"
     },
     "STX": {
-      "fingerprint": "1796241600000_sell",
-      "beijing": "2026-12-03 04:00",
-      "side": "sell",
-      "price": 0.25872236,
-      "note": "首次推送的基线成交",
-      "notifiedAt": 1796573840502,
+      "fingerprint": "1796688000000_buy",
+      "beijing": "2026-12-08 08:00",
+      "side": "buy",
+      "price": 0.21376411,
+      "notifiedAt": 1796778652629,
       "channel": "Server酱（个人微信）",
       "message": "已推送"
     }
   },
-  "updatedAt": 1796573842173
+  "updatedAt": 1796778653589
 }
