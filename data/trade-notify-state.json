@@ -2,11 +2,11 @@
   "version": 2,
   "coins": {
     "CORE": {
-      "fingerprint": "1797105600000_buy",
-      "beijing": "2026-12-13 04:00",
-      "side": "buy",
-      "price": 0.00610483,
-      "notifiedAt": 1797106966128,
+      "fingerprint": "1797249600000_sell",
+      "beijing": "2026-12-14 20:00",
+      "side": "sell",
+      "price": 0.0056543,
+      "notifiedAt": 1797249873802,
       "channel": "Server酱（个人微信）",
       "message": "已推送"
     },
@@ -29,5 +29,5 @@
       "message": "已推送"
     }
   },
-  "updatedAt": 1797106968391
+  "updatedAt": 1797249875722
 }
