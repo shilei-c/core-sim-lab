@@ -20,14 +20,14 @@
       "message": "已推送"
     },
     "STX": {
-      "fingerprint": "1796774400000_sell",
-      "beijing": "2026-12-09 08:00",
-      "side": "sell",
-      "price": 0.20473856,
-      "notifiedAt": 1796788666923,
+      "fingerprint": "1797595200000_buy",
+      "beijing": "2026-12-18 20:00",
+      "side": "buy",
+      "price": 0.18585574,
+      "notifiedAt": 1797596428007,
       "channel": "Server酱（个人微信）",
       "message": "已推送"
     }
   },
-  "updatedAt": 1797279826865
+  "updatedAt": 1797596429721
 }
