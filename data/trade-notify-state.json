@@ -11,23 +11,23 @@
       "message": "已推送"
     },
     "MMT": {
-      "fingerprint": "1797840000000_buy",
-      "beijing": "2026-12-21 16:00",
-      "side": "buy",
-      "price": 0.15214563,
-      "notifiedAt": 1797846845335,
+      "fingerprint": "1797278400000_sell",
+      "beijing": "2026-12-15 04:00",
+      "side": "sell",
+      "price": 0.10556832,
+      "notifiedAt": 1797853313086,
       "channel": "Server酱（个人微信）",
       "message": "已推送"
     },
     "STX": {
-      "fingerprint": "1797595200000_buy",
-      "beijing": "2026-12-18 20:00",
-      "side": "buy",
-      "price": 0.18585574,
-      "notifiedAt": 1797596428007,
+      "fingerprint": "1797840000000_sell",
+      "beijing": "2026-12-21 16:00",
+      "side": "sell",
+      "price": 0.18664399,
+      "notifiedAt": 1797853314992,
       "channel": "Server酱（个人微信）",
       "message": "已推送"
     }
   },
-  "updatedAt": 1797846848009
+  "updatedAt": 1797853316167
 }
