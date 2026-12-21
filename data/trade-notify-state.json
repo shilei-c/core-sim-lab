@@ -11,11 +11,11 @@
       "message": "已推送"
     },
     "MMT": {
-      "fingerprint": "1797278400000_sell",
-      "beijing": "2026-12-15 04:00",
-      "side": "sell",
-      "price": 0.10706787,
-      "notifiedAt": 1797279824870,
+      "fingerprint": "1797840000000_buy",
+      "beijing": "2026-12-21 16:00",
+      "side": "buy",
+      "price": 0.15214563,
+      "notifiedAt": 1797846845335,
       "channel": "Server酱（个人微信）",
       "message": "已推送"
     },
@@ -29,5 +29,5 @@
       "message": "已推送"
     }
   },
-  "updatedAt": 1797823168186
+  "updatedAt": 1797846848009
 }
