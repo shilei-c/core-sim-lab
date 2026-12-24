@@ -4,4 +4,8 @@
     <string name="offline_title">网络连接失败</string>
     <string name="offline_body">无法连接到 CORE 模拟交易实验室，请检查手机网络后点击重试。</string>
     <string name="offline_retry">重新加载</string>
+    <string name="tab_signal">信号</string>
+    <string name="tab_profit">收益</string>
+    <string name="tab_trades">成交</string>
+    <string name="tab_top">TOP10</string>
 </resources>

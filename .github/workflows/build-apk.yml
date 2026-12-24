@@ -16,6 +16,8 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      APP_VERSION: '1.1'
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -57,24 +59,25 @@ jobs:
       - name: Collect APK
         run: |
           mkdir -p dist
-          cp android-app/app/build/outputs/apk/release/app-release.apk dist/CORE-Lab-v1.0.apk
-          ls -lh dist/CORE-Lab-v1.0.apk
+          cp android-app/app/build/outputs/apk/release/app-release.apk "dist/CORE-Lab-v${APP_VERSION}.apk"
+          ls -lh "dist/CORE-Lab-v${APP_VERSION}.apk"
 
       - name: Upload workflow artifact
         uses: actions/upload-artifact@v4
         with:
           name: CORE-Lab-APK
-          path: dist/CORE-Lab-v1.0.apk
+          path: dist/CORE-Lab-v*.apk
 
       - name: Publish APK to GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          TAG="android-v1.0"
-          NOTES="CORE 模拟交易实验室 Android 版。App 实时读取线上网页，网站每 15 分钟自动更新，无需重复安装。首次安装请在手机设置中允许「安装未知来源应用」；后续若发布新版本，可直接覆盖安装。"
+          TAG="android-v${APP_VERSION}"
+          APK="dist/CORE-Lab-v${APP_VERSION}.apk"
+          NOTES="CORE 模拟交易实验室 Android 版（v${APP_VERSION}）：新增下拉刷新与底部导航栏（信号 / 收益 / 成交 / TOP10）。App 实时读取线上网页，网站每 15 分钟自动更新，无需重复安装。首次安装请在手机设置中允许「安装未知来源应用」；后续若发布新版本，可直接覆盖安装。"
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" dist/CORE-Lab-v1.0.apk --clobber
+            gh release upload "$TAG" "$APK" --clobber
           else
-            gh release create "$TAG" dist/CORE-Lab-v1.0.apk \
-              --title "CORE 实验室 Android 版" --notes "$NOTES"
+            gh release create "$TAG" "$APK" \
+              --title "CORE 实验室 Android 版 v${APP_VERSION}" --notes "$NOTES"
           fi
