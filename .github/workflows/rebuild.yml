@@ -10,6 +10,11 @@ on:
 permissions:
   contents: write
 
+# 并发锁：同一时间只允许一个重建任务在跑，后触发的排队等待（不取消正在运行的任务）
+concurrency:
+  group: rebuild-static-data
+  cancel-in-progress: false
+
 jobs:
   rebuild:
     runs-on: ubuntu-latest
@@ -41,7 +46,19 @@ jobs:
           git add docs data/market-cache.json data/multicoin-cache.json data/ranking-cache.json data/live-ticker-cache.json data/trade-notify-state.json
           if git diff --cached --quiet; then
             echo "No data changes to commit"
-          else
-            git commit -m "chore: rebuild static data $(date -u +'%Y-%m-%d %H:%M UTC')"
-            git push
+            exit 0
           fi
+          git commit -m "chore: rebuild static data $(date -u +'%Y-%m-%d %H:%M UTC')"
+          # 推送被拒（远端有新提交）或网络抖动时：拉取远程并 rebase，冲突处以本次刚生成的数据为准，然后重试
+          for attempt in 1 2 3 4 5; do
+            if git push; then
+              echo "Push succeeded on attempt $attempt"
+              exit 0
+            fi
+            echo "Push attempt $attempt failed; syncing with remote and retrying..."
+            sleep $((attempt * 3))
+            git fetch origin main
+            git rebase -X theirs origin/main
+          done
+          echo "Push failed after 5 attempts" >&2
+          exit 1
