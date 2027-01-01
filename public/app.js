@@ -843,7 +843,8 @@
       if (dateEl) dateEl.textContent = dateTxt;
       valEl.textContent = last ? cfg.fmt(last.v) : '数据加载中';
       if (deltaEl) {
-        if (pts.length < 2) deltaEl.textContent = '';
+        if (cfg.cap && last) deltaEl.textContent = '空缺 ' + Math.max(0, cfg.cap - Math.round(last.v)) + ' 个';
+        else if (pts.length < 2) deltaEl.textContent = '';
         else {
           const diff = last.v - pts[pts.length - 2].v;
           const sign = Math.abs(diff) < 1e-9 ? '' : (diff > 0 ? '+' : '-');
