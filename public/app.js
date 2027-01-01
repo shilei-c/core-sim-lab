@@ -774,6 +774,98 @@
     return touched > 0;
   }
 
+  // ===== CORE 链上数据（每日错峰更新 1 次） =====
+  function ocShortDate(d) { return String(d || '').slice(5); }
+  const ONCHAIN_CHARTS = [
+    { key: 'burn', val: 'ocBurnValue', delta: 'ocBurnDelta', date: 'ocBurnDate', chart: 'ocBurnChart', color: '#ff9f0a', fmt: v => Math.round(v).toLocaleString('en-US') },
+    { key: 'btcStaked', val: 'ocBtcValue', delta: 'ocBtcDelta', date: 'ocBtcDate', chart: 'ocBtcChart', color: '#0a84ff', fmt: v => Number(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) },
+    { key: 'coreStaked', val: 'ocCoreValue', delta: 'ocCoreDelta', date: 'ocCoreDate', chart: 'ocCoreChart', color: '#bf5af2', fmt: v => Math.round(v).toLocaleString('en-US') },
+    { key: 'activeValidators', val: 'ocNodeValue', delta: 'ocNodeDelta', date: 'ocNodeDate', chart: 'ocNodeChart', color: '#30d158', fmt: v => String(Math.round(v)), cap: 31 }
+  ];
+
+  function ocSvg(points, cfg) {
+    const W = 480, H = 132, L = 8, R = 8, T = 16, B = 24;
+    if (!points.length) return '<div class="oc-empty">暂无历史记录</div>';
+    if (points.length === 1) {
+      const p = points[0];
+      return '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none">' +
+        '<line x1="' + L + '" y1="' + (H - B) + '" x2="' + (W - R) + '" y2="' + (H - B) + '" stroke="var(--line)" stroke-dasharray="4 4"/>' +
+        '<circle cx="' + (W / 2) + '" cy="' + ((T + H - B) / 2) + '" r="5" fill="' + cfg.color + '"/>' +
+        '<text x="' + (W / 2) + '" y="' + ((T + H - B) / 2 - 12) + '" text-anchor="middle" font-size="12" font-weight="700" fill="' + cfg.color + '">' + cfg.fmt(p.v) + '</text>' +
+        '<text x="' + (W / 2) + '" y="' + (H - 6) + '" text-anchor="middle" font-size="10" fill="var(--sub)">' + p.date + ' 首日快照 · 逐日累积趋势</text>' +
+        '</svg>';
+    }
+    const vals = points.map(p => p.v);
+    let min = Math.min.apply(null, vals), max = Math.max.apply(null, vals);
+    if (cfg.cap) { min = 0; max = cfg.cap; }
+    else if (max === min) { const pad = Math.abs(max) * 0.02 || 1; min -= pad; max += pad; }
+    else { const pad = (max - min) * 0.15; min -= pad; max += pad; }
+    const span = max - min;
+    const X = i => L + (i / (points.length - 1)) * (W - L - R);
+    const Y = v => T + ((max - v) / span) * (H - T - B);
+    const line = points.map((p, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ',' + Y(p.v).toFixed(1)).join(' ');
+    const base = H - B;
+    const area = line + ' L' + X(points.length - 1).toFixed(1) + ',' + base + ' L' + X(0).toFixed(1) + ',' + base + ' Z';
+    const gid = 'ocGrad_' + cfg.key;
+    let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none">' +
+      '<defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0%" stop-color="' + cfg.color + '" stop-opacity=".28"/>' +
+      '<stop offset="100%" stop-color="' + cfg.color + '" stop-opacity="0"/></linearGradient></defs>';
+    [max, (max + min) / 2, min].forEach(v => {
+      const y = Y(v);
+      svg += '<line x1="' + L + '" y1="' + y.toFixed(1) + '" x2="' + (W - R) + '" y2="' + y.toFixed(1) + '" stroke="var(--line)" stroke-dasharray="3 4"/>';
+      svg += '<text x="' + (W - R - 2) + '" y="' + (y - 3).toFixed(1) + '" text-anchor="end" font-size="9" fill="var(--sub)">' + cfg.fmt(v) + '</text>';
+    });
+    if (cfg.cap) {
+      const cy = Y(cfg.cap);
+      svg += '<line x1="' + L + '" y1="' + cy.toFixed(1) + '" x2="' + (W - R) + '" y2="' + cy.toFixed(1) + '" stroke="' + cfg.color + '" stroke-opacity=".45" stroke-dasharray="5 4"/>';
+      svg += '<text x="' + (L + 2) + '" y="' + (cy - 3).toFixed(1) + '" font-size="9" fill="' + cfg.color + '">设计上限 ' + cfg.cap + '</text>';
+    }
+    svg += '<path d="' + area + '" fill="url(#' + gid + ')"/>';
+    svg += '<path d="' + line + '" fill="none" stroke="' + cfg.color + '" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>';
+    const last = points.length - 1;
+    svg += '<circle cx="' + X(last).toFixed(1) + '" cy="' + Y(points[last].v).toFixed(1) + '" r="4.5" fill="' + cfg.color + '" stroke="var(--card)" stroke-width="2"/>';
+    svg += '<text x="' + L + '" y="' + (H - 6) + '" font-size="10" fill="var(--sub)">' + ocShortDate(points[0].date) + '</text>';
+    if (points.length > 2) svg += '<text x="' + (W / 2) + '" y="' + (H - 6) + '" text-anchor="middle" font-size="10" fill="var(--sub)">' + ocShortDate(points[Math.floor(last / 2)].date) + '</text>';
+    svg += '<text x="' + (W - R) + '" y="' + (H - 6) + '" text-anchor="end" font-size="10" fill="var(--sub)">' + ocShortDate(points[last].date) + '</text>';
+    return svg + '</svg>';
+  }
+
+  function renderOnchain(j) {
+    const series = (j && Array.isArray(j.series)) ? j.series : [];
+    const dateTxt = j && j.date ? ('更新 ' + j.date) : '数据加载中…';
+    for (const cfg of ONCHAIN_CHARTS) {
+      const pts = series.filter(p => p && p[cfg.key] !== null && p[cfg.key] !== undefined && isFinite(Number(p[cfg.key])))
+        .map(p => ({ date: p.date, v: Number(p[cfg.key]) }));
+      const last = pts[pts.length - 1];
+      const valEl = $(cfg.val), deltaEl = $(cfg.delta), dateEl = $(cfg.date), chartEl = $(cfg.chart);
+      if (!valEl || !chartEl) continue;
+      if (dateEl) dateEl.textContent = dateTxt;
+      valEl.textContent = last ? cfg.fmt(last.v) : '数据加载中';
+      if (deltaEl) {
+        if (pts.length < 2) deltaEl.textContent = '';
+        else {
+          const diff = last.v - pts[pts.length - 2].v;
+          const sign = Math.abs(diff) < 1e-9 ? '' : (diff > 0 ? '+' : '-');
+          deltaEl.textContent = (Math.abs(diff) < 1e-9 ? '较上次持平' : sign + cfg.fmt(Math.abs(diff)) + ' 较 ' + ocShortDate(pts[pts.length - 2].date)) +
+            (cfg.cap ? ' · 空缺 ' + Math.max(0, cfg.cap - Math.round(last.v)) + ' 个' : '');
+          deltaEl.className = 'oc-delta ' + signCls(diff);
+        }
+      }
+      chartEl.innerHTML = ocSvg(pts, cfg);
+    }
+  }
+
+  async function loadOnchain() {
+    try {
+      const res = await fetch('data/onchain-history.json?t=' + Date.now(), { cache: 'no-store' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      renderOnchain(await res.json());
+    } catch (_) {
+      ONCHAIN_CHARTS.forEach(c => { const el = $(c.chart); if (el && !el.querySelector('svg')) el.innerHTML = '<div class="oc-empty">数据加载中…</div>'; });
+    }
+  }
+
   const sigSwitch = $('signalCoinSwitch');
   if (sigSwitch) {
     sigSwitch.addEventListener('click', e => {
@@ -810,6 +902,8 @@
   loadStatus();
   loadLiveTickers();
   loadSignal();
+  loadOnchain();                              // CORE 链上四项统计（每日错峰更新）
+  setInterval(loadOnchain, 3600000);          // 每小时检查是否已更新当天快照
   setInterval(loadStatus, 60000);
   setInterval(loadLiveTickers, 60000);
 

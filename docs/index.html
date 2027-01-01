@@ -9,7 +9,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>CORE 模拟交易实验室</title>
-<link rel="stylesheet" href="styles.css?v=20261229a">
+<link rel="stylesheet" href="styles.css?v=20270102a">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🪙</text></svg>">
 </head>
 <body>
@@ -277,6 +277,40 @@
       <div class="signal-foot">扫描范围为欧易 OKX 现货 USDT 主流币种池；行情自动选取当前可达的真实数据源（OKX 优先，不可用时降级 Binance / Gate.io），榜单中标注实际来源。榜单按超额收益（区间收益 − 币价涨跌）由高到低排序，超额收益越高代表策略跑赢同期持有币价的幅度越大。收益为按自由模式虚拟回测的结果，非实盘收益，不构成投资建议。</div>
     </section>
 
+    <!-- CORE 链上数据（每日错峰更新 1 次） -->
+    <section class="section-head">
+      <div>
+        <h2>CORE 链上数据</h2>
+        <p class="section-sub">每日错峰更新 1 次（北京时间 13:23）· Core 官方 Staking API 与链上 Burn 预编译地址 · 自 2027-01-02 起逐日记录</p>
+      </div>
+    </section>
+    <div class="onchain-grid">
+      <section class="card onchain-card">
+        <div class="card-head"><h3>① CORE 累计销毁量</h3><span id="ocBurnDate" class="muted-note">数据加载中…</span></div>
+        <div class="oc-metric"><span id="ocBurnValue" class="oc-value">数据加载中</span><span class="oc-unit">枚 CORE</span><span id="ocBurnDelta" class="oc-delta"></span></div>
+        <div id="ocBurnChart" class="oc-chart"><div class="oc-empty">数据加载中…</div></div>
+        <div class="oc-foot">口径：协议 Burn 预编译地址 0x…1008 的链上余额（累计锁入销毁，不含 2026 年硬分叉账本层核销）。</div>
+      </section>
+      <section class="card onchain-card">
+        <div class="card-head"><h3>② BTC 抵押（质押）量</h3><span id="ocBtcDate" class="muted-note">数据加载中…</span></div>
+        <div class="oc-metric"><span id="ocBtcValue" class="oc-value">数据加载中</span><span class="oc-unit">BTC</span><span id="ocBtcDelta" class="oc-delta"></span></div>
+        <div id="ocBtcChart" class="oc-chart"><div class="oc-empty">数据加载中…</div></div>
+        <div class="oc-foot">口径：Core Self-Custodial BTC Staking 全网质押 BTC 总量（satoshi 换算）。</div>
+      </section>
+      <section class="card onchain-card">
+        <div class="card-head"><h3>③ CORE 抵押（质押）量</h3><span id="ocCoreDate" class="muted-note">数据加载中…</span></div>
+        <div class="oc-metric"><span id="ocCoreValue" class="oc-value">数据加载中</span><span class="oc-unit">枚 CORE</span><span id="ocCoreDelta" class="oc-delta"></span></div>
+        <div id="ocCoreChart" class="oc-chart"><div class="oc-empty">数据加载中…</div></div>
+        <div class="oc-foot">口径：Core 全网已质押 CORE 数量（含双质押，wei 换算）。</div>
+      </section>
+      <section class="card onchain-card">
+        <div class="card-head"><h3>④ 出块节点剩余 / 31</h3><span id="ocNodeDate" class="muted-note">数据加载中…</span></div>
+        <div class="oc-metric"><span id="ocNodeValue" class="oc-value">数据加载中</span><span class="oc-unit">个活跃 / 31</span><span id="ocNodeDelta" class="oc-delta"></span></div>
+        <div id="ocNodeChart" class="oc-chart"><div class="oc-empty">数据加载中…</div></div>
+        <div class="oc-foot">口径：Core 设计的 31 个活跃出块节点中，当前实际当选活跃节点数（每日轮次选举）。</div>
+      </section>
+    </div>
+
     <!-- 规则说明 -->
     <section class="section-head">
       <div><h2>策略规则</h2><p class="section-sub">「激进版」信号内核：EMA8/21 金叉入场 + 顺势加仓 + 2.2ATR 止损 + 12% 移动止损 + 死叉卖出冷却约2.2天、止损/止盈卖出冷却约2.7天（基于近一年/半年/3月五币回测寻优，兼顾收益与稳健性）</p></div>
@@ -307,7 +341,7 @@
       <div class="card-head"><h3>数据源说明</h3></div>
       <div class="source-note">
         <p><b>优先接入：</b>页面打开时浏览器会直连欧易 OKX 公共行情 API（CORE-USDT），若您的网络可访问欧易则自动使用欧易真实 K 线重算全部回测，状态栏显示「OKX 欧易直连」。</p>
-        <p><b>自动更新：</b>云端每 15 分钟自动采集真实行情并重跑回测（OKX → Binance → Gate.io 自动切换数据源）；近 1 年收益 TOP10 全市场榜单每天刷新 1 次，其余栏目每 15 分钟同步刷新；页面打开时若网络可达欧易，还会直连 OKX 在浏览器内重算一次 CORE。</p>
+        <p><b>自动更新：</b>云端每 15 分钟自动采集真实行情并重跑回测（OKX → Binance → Gate.io 自动切换数据源）；近 1 年收益 TOP10 全市场榜单每天刷新 1 次，CORE 链上数据（销毁 / BTC 质押 / CORE 质押 / 出块节点）每天错峰于北京时间 13:23 更新 1 次，其余栏目每 15 分钟同步刷新；页面打开时若网络可达欧易，还会直连 OKX 在浏览器内重算一次 CORE。</p>
       </div>
     </section>
 
@@ -320,7 +354,7 @@
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script>window.STATIC_SITE=true;</script>
-<script src="engine.js?v=20261229a"></script>
-<script src="app.js?v=20261229a"></script>
+<script src="engine.js?v=20270102a"></script>
+<script src="app.js?v=20270102a"></script>
 </body>
 </html>

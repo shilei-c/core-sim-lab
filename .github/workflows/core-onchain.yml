@@ -1,0 +1,54 @@
+name: Update CORE on-chain stats daily
+
+# 每天错峰更新 1 次（UTC 05:23 = 北京 13:23），避开 15 分钟重建的 01/16/31/46 分及整点拥堵。
+# 采集：CORE 累计销毁量 / BTC 质押量 / CORE 质押量 / 活跃出块节点数（设计上限 31）。
+on:
+  schedule:
+    - cron: '23 5 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: core-onchain-daily
+  cancel-in-progress: false
+
+jobs:
+  onchain:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Collect CORE on-chain stats
+        run: node build-onchain.js
+
+      - name: Commit history
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/onchain-history.json docs/data/onchain-history.json
+          if git diff --cached --quiet; then
+            echo "No on-chain data changes to commit"
+            exit 0
+          fi
+          git commit -m "chore: update CORE on-chain stats $(date -u +'%Y-%m-%d %H:%M UTC')"
+          for attempt in 1 2 3 4 5; do
+            if git push; then
+              echo "Push succeeded on attempt $attempt"
+              exit 0
+            fi
+            echo "Push attempt $attempt failed; syncing with remote and retrying..."
+            sleep $((attempt * 3))
+            git fetch origin main
+            git rebase -X theirs origin/main
+          done
+          echo "Push failed after 5 attempts" >&2
+          exit 1
