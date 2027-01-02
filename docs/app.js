@@ -777,11 +777,11 @@
   // ===== CORE 链上数据（每日错峰更新 1 次） =====
   function ocShortDate(d) { return String(d || '').slice(2); }
   const ONCHAIN_CHARTS = [
-    { key: 'burnDaily', seriesKey: 'burnDailySeries', val: 'ocBurnValue', delta: 'ocBurnDelta', date: 'ocBurnDate', chart: 'ocBurnChart',
+    { key: 'burnDaily', seriesKey: 'burnDailySeries', val: 'ocBurnValue', delta: 'ocBurnDelta', date: 'ocBurnDate', chart: 'ocBurnChart', range: 'ocBurnRange',
       color: '#ff9f0a', fmt: v => Math.round(v).toLocaleString('en-US'), scale: 'log', headline: 'reported' },
-    { key: 'btcStaked', val: 'ocBtcValue', delta: 'ocBtcDelta', date: 'ocBtcDate', chart: 'ocBtcChart', color: '#0a84ff', fmt: v => Number(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) },
-    { key: 'coreStaked', val: 'ocCoreValue', delta: 'ocCoreDelta', date: 'ocCoreDate', chart: 'ocCoreChart', color: '#bf5af2', fmt: v => Math.round(v).toLocaleString('en-US') },
-    { key: 'activeValidators', val: 'ocNodeValue', delta: 'ocNodeDelta', date: 'ocNodeDate', chart: 'ocNodeChart', color: '#30d158', fmt: v => String(Math.round(v)), cap: 31 }
+    { key: 'btcStaked', val: 'ocBtcValue', delta: 'ocBtcDelta', date: 'ocBtcDate', chart: 'ocBtcChart', range: 'ocBtcRange', color: '#0a84ff', fmt: v => Number(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) },
+    { key: 'coreStaked', val: 'ocCoreValue', delta: 'ocCoreDelta', date: 'ocCoreDate', chart: 'ocCoreChart', range: 'ocCoreRange', color: '#bf5af2', fmt: v => Math.round(v).toLocaleString('en-US') },
+    { key: 'activeValidators', val: 'ocNodeValue', delta: 'ocNodeDelta', date: 'ocNodeDate', chart: 'ocNodeChart', range: 'ocNodeRange', color: '#30d158', fmt: v => String(Math.round(v)), cap: 31 }
   ];
 
   function ocSvg(points, cfg) {
@@ -881,6 +881,17 @@
         }
       }
       chartEl.innerHTML = ocSvg(pts, cfg);
+      const rangeEl = $(cfg.range);
+      if (rangeEl) {
+        if (pts.length) {
+          let hi = pts[0], lo = pts[0];
+          for (const p of pts) { if (p.v > hi.v) hi = p; if (p.v < lo.v) lo = p; }
+          rangeEl.innerHTML = '近一年最高 <b>' + cfg.fmt(hi.v) + '</b>（' + ocShortDate(hi.date) +
+            '） · 最低 <b>' + cfg.fmt(lo.v) + '</b>（' + ocShortDate(lo.date) + '）';
+        } else {
+          rangeEl.textContent = '近一年最高 / 最低：数据加载中…';
+        }
+      }
     }
   }
 
