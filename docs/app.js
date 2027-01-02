@@ -777,18 +777,20 @@
   // ===== CORE 链上数据（每日错峰更新 1 次） =====
   function ocShortDate(d) { return String(d || '').slice(2); }
   const ONCHAIN_CHARTS = [
-    { key: 'burnDaily', seriesKey: 'burnDailySeries', val: 'ocBurnValue', delta: 'ocBurnDelta', date: 'ocBurnDate', chart: 'ocBurnChart', range: 'ocBurnRange',
+    { key: 'burnDaily', title: '① CORE 每日销毁量', unit: '枚 CORE / 日', seriesKey: 'burnDailySeries', val: 'ocBurnValue', delta: 'ocBurnDelta', date: 'ocBurnDate', chart: 'ocBurnChart', range: 'ocBurnRange',
       color: '#ff9f0a', fmt: v => Math.round(v).toLocaleString('en-US'), scale: 'log', headline: 'reported' },
-    { key: 'btcStaked', val: 'ocBtcValue', delta: 'ocBtcDelta', date: 'ocBtcDate', chart: 'ocBtcChart', range: 'ocBtcRange', color: '#0a84ff', fmt: v => Number(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) },
-    { key: 'coreStaked', val: 'ocCoreValue', delta: 'ocCoreDelta', date: 'ocCoreDate', chart: 'ocCoreChart', range: 'ocCoreRange', color: '#bf5af2', fmt: v => Math.round(v).toLocaleString('en-US') },
-    { key: 'activeValidators', val: 'ocNodeValue', delta: 'ocNodeDelta', date: 'ocNodeDate', chart: 'ocNodeChart', range: 'ocNodeRange', color: '#30d158', fmt: v => String(Math.round(v)), cap: 31 }
+    { key: 'btcStaked', title: '② BTC 抵押（质押）量', unit: 'BTC', val: 'ocBtcValue', delta: 'ocBtcDelta', date: 'ocBtcDate', chart: 'ocBtcChart', range: 'ocBtcRange', color: '#0a84ff', fmt: v => Number(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) },
+    { key: 'coreStaked', title: '③ CORE 抵押（质押）量', unit: '枚 CORE', val: 'ocCoreValue', delta: 'ocCoreDelta', date: 'ocCoreDate', chart: 'ocCoreChart', range: 'ocCoreRange', color: '#bf5af2', fmt: v => Math.round(v).toLocaleString('en-US') },
+    { key: 'activeValidators', title: '④ 出块节点剩余 / 31', unit: '个活跃 / 31', val: 'ocNodeValue', delta: 'ocNodeDelta', date: 'ocNodeDate', chart: 'ocNodeChart', range: 'ocNodeRange', color: '#30d158', fmt: v => String(Math.round(v)), cap: 31 }
   ];
 
   function ocSvg(points, cfg) {
-    const W = 480, H = 132, L = 8, R = 8, T = 16, B = 24;
+    const W = cfg.W || 480, H = cfg.H || 132, L = 8, R = 8, T = 16, B = 24;
+    cfg._W = W; cfg._H = H;
     if (!points.length) return '<div class="oc-empty">暂无历史记录</div>';
     if (points.length === 1) {
       const p = points[0];
+      cfg._X = () => W / 2; cfg._Y = () => (T + H - B) / 2;
       return '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none">' +
         '<line x1="' + L + '" y1="' + (H - B) + '" x2="' + (W - R) + '" y2="' + (H - B) + '" stroke="var(--line)" stroke-dasharray="4 4"/>' +
         '<circle cx="' + (W / 2) + '" cy="' + ((T + H - B) / 2) + '" r="5" fill="' + cfg.color + '"/>' +
@@ -818,9 +820,10 @@
       Y = v => T + ((max - v) / span) * (H - T - B);
       gridVals = [max, (max + min) / 2, min];
     }
+    cfg._X = X; cfg._Y = Y;
     const line = points.map((p, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ',' + Y(p.v).toFixed(1)).join(' ');
     const area = line + ' L' + X(points.length - 1).toFixed(1) + ',' + base + ' L' + X(0).toFixed(1) + ',' + base + ' Z';
-    const gid = 'ocGrad_' + cfg.key;
+    const gid = 'ocGrad_' + cfg.key + (cfg.big ? 'Big' : '');
     let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none">' +
       '<defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="0" y2="1">' +
       '<stop offset="0%" stop-color="' + cfg.color + '" stop-opacity=".28"/>' +
@@ -844,18 +847,29 @@
     svg += '<text x="' + (W - R) + '" y="' + (H - 6) + '" text-anchor="end" font-size="10" fill="var(--sub)">' + ocShortDate(points[last].date) + '</text>';
     return svg + '</svg>';
   }
+  function ocPointsOf(j, cfg) {
+    const src = (cfg.seriesKey && j && Array.isArray(j[cfg.seriesKey])) ? j[cfg.seriesKey] : ((j && j.series) || []);
+    const valKey = cfg.seriesKey ? 'v' : cfg.key;
+    return src.filter(p => p && p[valKey] !== null && p[valKey] !== undefined && isFinite(Number(p[valKey])))
+      .map(p => ({ date: p.date, v: Number(p[valKey]), round: p.round }));
+  }
+  function ocSlice(pts, days) {
+    if (!pts.length) return [];
+    const end = Date.parse(pts[pts.length - 1].date + 'T00:00:00Z');
+    const cutoff = end - (days - 1) * 86400e3;
+    return pts.filter(p => Date.parse(p.date + 'T00:00:00Z') >= cutoff);
+  }
 
+  let onchainData = null;
   function renderOnchain(j) {
+    onchainData = j;
     const series = (j && Array.isArray(j.series)) ? j.series : [];
     const updDate = (j && (j.date || (j.latest && j.latest.date))) || '';
     const dateTxt = updDate ? ('近一年 · 更新 ' + updDate) : '数据加载中…';
     const burnTotal = (j && j.latest && j.latest.burn !== undefined) ? j.latest.burn :
       (series.length && series[series.length - 1].burn !== undefined ? series[series.length - 1].burn : null);
     for (const cfg of ONCHAIN_CHARTS) {
-      const src = (cfg.seriesKey && j && Array.isArray(j[cfg.seriesKey])) ? j[cfg.seriesKey] : series;
-      const valKey = cfg.seriesKey ? 'v' : cfg.key;
-      const pts = src.filter(p => p && p[valKey] !== null && p[valKey] !== undefined && isFinite(Number(p[valKey])))
-        .map(p => ({ date: p.date, v: Number(p[valKey]) }));
+      const pts = ocPointsOf(j, cfg);
       const first = pts[0], last = pts[pts.length - 1];
       const valEl = $(cfg.val), deltaEl = $(cfg.delta), dateEl = $(cfg.date), chartEl = $(cfg.chart);
       if (!valEl || !chartEl) continue;
@@ -901,9 +915,154 @@
       if (!res.ok) res = await fetch('data/onchain-history.json?t=' + Date.now(), { cache: 'no-store' });
       if (!res.ok) throw new Error('HTTP ' + res.status);
       renderOnchain(await res.json());
+      const m = $('ocModal'); if (m && !m.hidden) renderOcModal();
     } catch (_) {
       ONCHAIN_CHARTS.forEach(c => { const el = $(c.chart); if (el && !el.querySelector('svg')) el.innerHTML = '<div class="oc-empty">数据加载中…</div>'; });
     }
+  }
+
+  // ===== 链上数据下钻详情（指标切换 / 时间范围 / 悬停查值 / 明细表） =====
+  const OC_RANGES = [
+    { key: '1y', label: '近一年', days: 365 },
+    { key: '180d', label: '近半年', days: 180 },
+    { key: '90d', label: '近3月', days: 90 },
+    { key: '30d', label: '近1月', days: 30 }
+  ];
+  let ocModalKey = 'burnDaily', ocModalRange = '1y', ocModalPts = [], ocModalCfg = null;
+  function ocCfgOf(key) { return ONCHAIN_CHARTS.find(c => c.key === key) || ONCHAIN_CHARTS[0]; }
+  function ocStatFmt(cfg, v) { return cfg.cap ? Number(v).toFixed(1) : cfg.fmt(v); }
+  function hideOcCross() {
+    ['ocModalTip', 'ocCrossLine', 'ocCrossDot'].forEach(id => { const el = $(id); if (el) el.hidden = true; });
+  }
+  function openOcModal(key) {
+    const m = $('ocModal'); if (!m) return;
+    ocModalKey = ocCfgOf(key).key;
+    ocModalRange = '1y';
+    m.hidden = false;
+    document.body.style.overflow = 'hidden';
+    renderOcModal();
+  }
+  function closeOcModal() {
+    const m = $('ocModal'); if (!m) return;
+    m.hidden = true;
+    document.body.style.overflow = '';
+    hideOcCross();
+  }
+  function renderOcModal() {
+    const m = $('ocModal'); if (!m || m.hidden) return;
+    const cfg = ocCfgOf(ocModalKey);
+    const all = ocPointsOf(onchainData, cfg);
+    const rangeCfg = OC_RANGES.find(r => r.key === ocModalRange) || OC_RANGES[0];
+    const pts = ocSlice(all, rangeCfg.days);
+    ocModalPts = pts;
+    ocModalCfg = Object.assign({}, cfg, { W: 680, H: 230, big: true });
+    const updDate = (onchainData && (onchainData.date || (onchainData.latest && onchainData.latest.date))) || '';
+    $('ocModalTitle').textContent = cfg.title;
+    $('ocModalSub').textContent = (updDate ? '更新 ' + updDate + ' · ' : '') + rangeCfg.label + ' · ' + pts.length + ' 个数据点 · 悬停或滑动曲线查看单日数值';
+    $('ocModalTabs').innerHTML = ONCHAIN_CHARTS.map(c =>
+      '<button type="button" data-oc-tab="' + c.key + '" class="' + (c.key === cfg.key ? 'active' : '') + '">' + c.title + '</button>').join('');
+    $('ocModalRanges').innerHTML = OC_RANGES.map(r =>
+      '<button type="button" data-oc-range="' + r.key + '" class="' + (r.key === rangeCfg.key ? 'active' : '') + '">' + r.label + '</button>').join('');
+    hideOcCross();
+    $('ocModalChart').innerHTML = ocSvg(pts, ocModalCfg);
+    const footMap = (onchainData && onchainData.notes) || {};
+    $('ocModalFoot').textContent = footMap[cfg.key] || (cfg.key === 'burnDaily' ? '' : '口径：Core 官方归档 RPC 与 Staking API 真实历史数据。');
+    if (!pts.length) {
+      $('ocModalStats').innerHTML = '';
+      $('ocModalRows').innerHTML = '<tr><td colspan="4" class="oc-empty">数据加载中…</td></tr>';
+      return;
+    }
+    let hi = pts[0], lo = pts[0], sum = 0;
+    for (const p of pts) { if (p.v > hi.v) hi = p; if (p.v < lo.v) lo = p; sum += p.v; }
+    const avg = sum / pts.length;
+    const first = pts[0], last = pts[pts.length - 1], diff = last.v - first.v;
+    const sign = Math.abs(diff) < 1e-9 ? '' : (diff > 0 ? '+' : '-');
+    const statInt = cfg.cap ? (v => cfg.fmt(v)) : (v => ocStatFmt(cfg, v));
+    const stats = [
+      { label: '最新值', val: cfg.fmt(last.v), sub: ocShortDate(last.date) },
+      { label: rangeCfg.label + '最高', val: statInt(hi.v), sub: ocShortDate(hi.date) },
+      { label: rangeCfg.label + '最低', val: statInt(lo.v), sub: ocShortDate(lo.date) },
+      { label: '区间均值', val: ocStatFmt(cfg, avg), sub: cfg.unit },
+      { label: '区间变化', val: Math.abs(diff) < 1e-9 ? '持平' : sign + statInt(Math.abs(diff)), sub: first.date.slice(2) + ' → ' + ocShortDate(last.date) }
+    ];
+    $('ocModalStats').innerHTML = stats.map(s =>
+      '<div class="oc-stat"><div class="oc-stat-label">' + s.label + '</div><div class="oc-stat-val">' + s.val + '</div><div class="oc-stat-sub">' + s.sub + '</div></div>').join('');
+    const rows = pts.slice().reverse().map((p, i) => {
+      const prev = pts[pts.length - 1 - i - 1];
+      let d = '', cls = '';
+      if (prev) {
+        const delta = p.v - prev.v;
+        if (Math.abs(delta) > 1e-9) { d = (delta > 0 ? '+' : '-') + statInt(Math.abs(delta)); cls = signCls(delta); }
+        else d = '持平';
+      } else d = '—';
+      return '<tr><td>' + p.date + '</td><td>' + cfg.fmt(p.v) + '</td><td class="' + cls + '">' + d + '</td><td>' + (p.round || '—') + '</td></tr>';
+    });
+    $('ocModalRows').innerHTML = rows.join('');
+  }
+  function ocModalPointer(e) {
+    const pts = ocModalPts, cfg = ocModalCfg;
+    if (!pts || !pts.length || !cfg || !cfg._X) return;
+    const wrap = $('ocModalChartWrap'), chart = $('ocModalChart');
+    if (!wrap || !chart) return;
+    const rect = chart.getBoundingClientRect();
+    const rx = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+    const vx = (8 + rx * (cfg._W - 16));
+    const idx = Math.min(pts.length - 1, Math.max(0, Math.round((vx - 8) / (cfg._W - 16) * (pts.length - 1))));
+    const p = pts[idx];
+    const xPct = cfg._X(idx) / cfg._W * 100;
+    const yPct = cfg._Y(p.v) / cfg._H * 100;
+    const line = $('ocCrossLine'), dot = $('ocCrossDot'), tip = $('ocModalTip');
+    if (line) {
+      const svgLeft = chart.getBoundingClientRect().left - wrap.getBoundingClientRect().left + wrap.scrollLeft;
+      line.hidden = false;
+      line.style.left = (svgLeft + xPct / 100 * chart.clientWidth) + 'px';
+    }
+    if (dot) {
+      const svgTop = chart.getBoundingClientRect().top - wrap.getBoundingClientRect().top + wrap.scrollTop;
+      dot.hidden = false;
+      dot.style.left = xPct + '%';
+      dot.style.top = (svgTop + yPct / 100 * chart.clientHeight) + 'px';
+      dot.style.background = cfg.color;
+      dot.style.boxShadow = '0 0 0 1px ' + cfg.color;
+    }
+    if (tip) {
+      tip.hidden = false;
+      tip.textContent = p.date + ' · ' + cfg.fmt(p.v) + (p.round ? ' · 第 ' + p.round + ' 轮' : '');
+      const wrapW = wrap.clientWidth;
+      const tipW = Math.min(wrapW - 16, tip.offsetWidth || 160);
+      tip.style.left = Math.min(wrapW - tipW - 6, Math.max(6, xPct / 100 * wrapW - tipW / 2)) + 'px';
+    }
+  }
+  const ocGrid = document.querySelector('.onchain-grid');
+  if (ocGrid) {
+    ocGrid.addEventListener('click', e => {
+      const card = e.target.closest('.onchain-card[data-oc]');
+      if (card) openOcModal(card.dataset.oc);
+    });
+    ocGrid.addEventListener('keydown', e => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      const card = e.target.closest('.onchain-card[data-oc]');
+      if (card) { e.preventDefault(); openOcModal(card.dataset.oc); }
+    });
+  }
+  const ocTabs = $('ocModalTabs'), ocRanges = $('ocModalRanges');
+  if (ocTabs) ocTabs.addEventListener('click', e => {
+    const b = e.target.closest('[data-oc-tab]'); if (!b) return;
+    ocModalKey = b.dataset.ocTab; renderOcModal();
+  });
+  if (ocRanges) ocRanges.addEventListener('click', e => {
+    const b = e.target.closest('[data-oc-range]'); if (!b) return;
+    ocModalRange = b.dataset.ocRange; renderOcModal();
+  });
+  const ocClose = $('ocModalClose'), ocBackdrop = $('ocModal');
+  if (ocClose) ocClose.addEventListener('click', closeOcModal);
+  if (ocBackdrop) ocBackdrop.addEventListener('click', e => { if (e.target === ocBackdrop) closeOcModal(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && ocBackdrop && !ocBackdrop.hidden) closeOcModal(); });
+  const ocChartWrap = $('ocModalChartWrap');
+  if (ocChartWrap) {
+    ocChartWrap.addEventListener('pointermove', ocModalPointer);
+    ocChartWrap.addEventListener('pointerdown', ocModalPointer);
+    ocChartWrap.addEventListener('pointerleave', hideOcCross);
   }
 
   const sigSwitch = $('signalCoinSwitch');

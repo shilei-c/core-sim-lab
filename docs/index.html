@@ -9,7 +9,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>CORE 模拟交易实验室</title>
-<link rel="stylesheet" href="styles.css?v=20270102d">
+<link rel="stylesheet" href="styles.css?v=20270102f">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🪙</text></svg>">
 </head>
 <body>
@@ -281,33 +281,33 @@
     <section class="section-head">
       <div>
         <h2>CORE 链上数据</h2>
-        <p class="section-sub">近一年走势 · 每日错峰更新 1 次（北京时间 13:23）· Core 官方归档 RPC 与 Staking API 真实历史回填</p>
+        <p class="section-sub">近一年走势 · 每日错峰更新 1 次（北京时间 13:23）· 点击任意卡片可下钻查看区间统计与逐日明细</p>
       </div>
     </section>
     <div class="onchain-grid">
-      <section class="card onchain-card">
-        <div class="card-head"><h3>① CORE 每日销毁量</h3><span id="ocBurnDate" class="muted-note">数据加载中…</span></div>
+      <section class="card onchain-card" data-oc="burnDaily" role="button" tabindex="0" aria-label="下钻查看 CORE 每日销毁量">
+        <div class="card-head"><h3>① CORE 每日销毁量</h3><span class="oc-head-right"><span id="ocBurnDate" class="muted-note">数据加载中…</span><span class="oc-drill-btn">下钻 ›</span></span></div>
         <div class="oc-metric"><span id="ocBurnValue" class="oc-value">数据加载中</span><span class="oc-unit">枚 CORE / 日</span><span id="ocBurnDelta" class="oc-delta"></span></div>
         <div id="ocBurnChart" class="oc-chart"><div class="oc-empty">数据加载中…</div></div>
         <div id="ocBurnRange" class="oc-range">近一年最高 / 最低：数据加载中…</div>
         <div class="oc-foot">口径：官方每轮奖励销毁 rewardsBurnt，1 轮≈1 天，近一年逐日真实曲线（纵轴对数，含 2026-08-29~09-02 硬分叉集中销毁峰值）；官方接口自 2026-10-20 起返回 0，图中记为 0。</div>
       </section>
-      <section class="card onchain-card">
-        <div class="card-head"><h3>② BTC 抵押（质押）量</h3><span id="ocBtcDate" class="muted-note">数据加载中…</span></div>
+      <section class="card onchain-card" data-oc="btcStaked" role="button" tabindex="0" aria-label="下钻查看 BTC 抵押量">
+        <div class="card-head"><h3>② BTC 抵押（质押）量</h3><span class="oc-head-right"><span id="ocBtcDate" class="muted-note">数据加载中…</span><span class="oc-drill-btn">下钻 ›</span></span></div>
         <div class="oc-metric"><span id="ocBtcValue" class="oc-value">数据加载中</span><span class="oc-unit">BTC</span><span id="ocBtcDelta" class="oc-delta"></span></div>
         <div id="ocBtcChart" class="oc-chart"><div class="oc-empty">数据加载中…</div></div>
         <div id="ocBtcRange" class="oc-range">近一年最高 / 最低：数据加载中…</div>
         <div class="oc-foot">口径：链上 BTCStake 合约历史质押量，按 Core 官方 Staking API 当前全网值校准（近一年真实变化）。</div>
       </section>
-      <section class="card onchain-card">
-        <div class="card-head"><h3>③ CORE 抵押（质押）量</h3><span id="ocCoreDate" class="muted-note">数据加载中…</span></div>
+      <section class="card onchain-card" data-oc="coreStaked" role="button" tabindex="0" aria-label="下钻查看 CORE 抵押量">
+        <div class="card-head"><h3>③ CORE 抵押（质押）量</h3><span class="oc-head-right"><span id="ocCoreDate" class="muted-note">数据加载中…</span><span class="oc-drill-btn">下钻 ›</span></span></div>
         <div class="oc-metric"><span id="ocCoreValue" class="oc-value">数据加载中</span><span class="oc-unit">枚 CORE</span><span id="ocCoreDelta" class="oc-delta"></span></div>
         <div id="ocCoreChart" class="oc-chart"><div class="oc-empty">数据加载中…</div></div>
         <div id="ocCoreRange" class="oc-range">近一年最高 / 最低：数据加载中…</div>
         <div class="oc-foot">口径：链上 CoreAgent 质押池历史余额，按 Core 官方 Staking API 当前全网值校准（近一年真实变化）。</div>
       </section>
-      <section class="card onchain-card">
-        <div class="card-head"><h3>④ 出块节点剩余 / 31</h3><span id="ocNodeDate" class="muted-note">数据加载中…</span></div>
+      <section class="card onchain-card" data-oc="activeValidators" role="button" tabindex="0" aria-label="下钻查看出块节点数">
+        <div class="card-head"><h3>④ 出块节点剩余 / 31</h3><span class="oc-head-right"><span id="ocNodeDate" class="muted-note">数据加载中…</span><span class="oc-drill-btn">下钻 ›</span></span></div>
         <div class="oc-metric"><span id="ocNodeValue" class="oc-value">数据加载中</span><span class="oc-unit">个活跃 / 31</span><span id="ocNodeDelta" class="oc-delta"></span></div>
         <div id="ocNodeChart" class="oc-chart"><div class="oc-empty">数据加载中…</div></div>
         <div id="ocNodeRange" class="oc-range">近一年最高 / 最低：数据加载中…</div>
@@ -356,9 +356,31 @@
   <footer class="footer">CORE Sim Lab · 全免费在线运行 · 数据每 15 分钟自动刷新</footer>
 </div>
 
+<!-- CORE 链上数据下钻详情 -->
+<div id="ocModal" class="oc-modal" hidden>
+  <div class="oc-modal-panel" role="dialog" aria-modal="true" aria-label="CORE 链上数据详情">
+    <div class="oc-modal-head">
+      <div><h3 id="ocModalTitle">链上数据详情</h3><div id="ocModalSub" class="muted-note"></div></div>
+      <button id="ocModalClose" class="oc-modal-close" type="button" aria-label="关闭">✕</button>
+    </div>
+    <div id="ocModalTabs" class="oc-modal-tabs"></div>
+    <div id="ocModalRanges" class="oc-modal-ranges"></div>
+    <div id="ocModalStats" class="oc-modal-stats"></div>
+    <div id="ocModalChartWrap" class="oc-modal-chart">
+      <div id="ocModalChart"></div>
+      <div id="ocCrossLine" class="oc-cross-line" hidden></div>
+      <div id="ocCrossDot" class="oc-cross-dot" hidden></div>
+      <div id="ocModalTip" class="oc-modal-tip" hidden></div>
+    </div>
+    <div id="ocModalFoot" class="oc-modal-foot"></div>
+    <div class="oc-modal-table-head">历史明细（按日期倒序，滑动查看更多）</div>
+    <div class="oc-modal-table-wrap"><table class="oc-modal-table"><thead><tr><th>日期</th><th>数值</th><th>较上一点</th><th>轮次</th></tr></thead><tbody id="ocModalRows"></tbody></table></div>
+  </div>
+</div>
+
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script>window.STATIC_SITE=true;</script>
-<script src="engine.js?v=20270102d"></script>
-<script src="app.js?v=20270102d"></script>
+<script src="engine.js?v=20270102f"></script>
+<script src="app.js?v=20270102f"></script>
 </body>
 </html>
