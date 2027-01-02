@@ -9,7 +9,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>CORE 模拟交易实验室</title>
-<link rel="stylesheet" href="/styles.css?v=20270102b">
+<link rel="stylesheet" href="/styles.css?v=20270102c">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🪙</text></svg>">
 </head>
 <body>
@@ -286,10 +286,10 @@
     </section>
     <div class="onchain-grid">
       <section class="card onchain-card">
-        <div class="card-head"><h3>① CORE 累计销毁量</h3><span id="ocBurnDate" class="muted-note">数据加载中…</span></div>
-        <div class="oc-metric"><span id="ocBurnValue" class="oc-value">数据加载中</span><span class="oc-unit">枚 CORE</span><span id="ocBurnDelta" class="oc-delta"></span></div>
+        <div class="card-head"><h3>① CORE 每日销毁量</h3><span id="ocBurnDate" class="muted-note">数据加载中…</span></div>
+        <div class="oc-metric"><span id="ocBurnValue" class="oc-value">数据加载中</span><span class="oc-unit">枚 CORE / 日</span><span id="ocBurnDelta" class="oc-delta"></span></div>
         <div id="ocBurnChart" class="oc-chart"><div class="oc-empty">数据加载中…</div></div>
-        <div class="oc-foot">口径：官方每轮奖励销毁 rewardsBurnt 近一年累计（含 2026-09-03 硬分叉一次性大额销毁）；与 Burn 地址约 623 万余额口径不同。</div>
+        <div class="oc-foot">口径：官方每轮奖励销毁 rewardsBurnt，1 轮≈1 天，近一年逐日真实曲线（纵轴对数，含 2026-08-29~09-02 硬分叉集中销毁峰值）；官方接口自 2026-10-20 起返回 0，图中记为 0。</div>
       </section>
       <section class="card onchain-card">
         <div class="card-head"><h3>② BTC 抵押（质押）量</h3><span id="ocBtcDate" class="muted-note">数据加载中…</span></div>
@@ -353,7 +353,7 @@
 </div>
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
-<script src="/engine.js?v=20270102b"></script>
-<script src="/app.js?v=20270102b"></script>
+<script src="/engine.js?v=20270102c"></script>
+<script src="/app.js?v=20270102c"></script>
 </body>
 </html>

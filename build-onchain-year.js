@@ -140,6 +140,20 @@ async function sampleBlock(blockHex, ops) {
   const tipBlk = await rpc('eth_getBlockByNumber', [tipHex, false]);
   const tipTs = Number(tipBlk.timestamp) * 1000;
   const startTs = tipTs - DAYS * 86400 * 1000;
+
+  // 每日销毁量（1 轮≈1 天，官方每轮 rewardsBurnt 即为当日销毁量）
+  const roundDate = {};
+  for (let i = 0; i < rounds.length; i++) {
+    roundDate[rounds[i]] = bjDate(tipTs - (rounds.length - 1 - i) * 86400 * 1000);
+  }
+  const burnDailyByRound = {};
+  const burnDailySeries = rounds.map(r => {
+    const v = round(burntByRound[r], 2);
+    burnDailyByRound[r] = v;
+    return { date: roundDate[r], round: r, v };
+  });
+  const burnDailyReported = burnDailySeries.slice().reverse().find(p => p.v > 0) || null;
+  console.log('burn daily reported:', burnDailyReported);
   // Core 约 2 秒/块，先粗估再用时间戳二分修正
   let lo = Math.max(1, tip - Math.round(DAYS * 86400 / 2.1) - 50000);
   let hi = tip;
@@ -171,6 +185,7 @@ async function sampleBlock(blockHex, ops) {
       block: blk,
       round: rounds[rIdx],
       burn: round(burnCumByRound[rounds[rIdx]], 2),
+      burnDaily: burnDailyByRound[rounds[rIdx]],
       btcStaked: round(s.btcRaw * btcScale, 4),
       coreStaked: round(s.coreRaw * coreScale, 2),
       activeValidators: s.activeValidators,
@@ -188,6 +203,7 @@ async function sampleBlock(blockHex, ops) {
   last.coreStaked = round(officialCore, 2);
   last.activeValidators = latestSample.activeValidators;
   last.burn = round(acc, 2);
+  last.burnDaily = burnDailyByRound[latestRound];
   last.round = latestRound;
 
   const out = {
@@ -195,20 +211,22 @@ async function sampleBlock(blockHex, ops) {
     range: '1y',
     windowDays: DAYS,
     latest: {
-      date: last.date, ts: last.ts, burn: last.burn, btcStaked: last.btcStaked,
+      date: last.date, ts: last.ts, burn: last.burn, burnDaily: last.burnDaily,
+      burnDailyReported, btcStaked: last.btcStaked,
       coreStaked: last.coreStaked, activeValidators: last.activeValidators,
       validatorCap: VALIDATOR_CAP, latestRound
     },
     sources: {
-      burn: 'Core Staking API /staking/summary/rewards?round=N · rewardsBurnt 逐轮累加（1 轮≈1 天）',
+      burn: 'Core Staking API /staking/summary/rewards?round=N · rewardsBurnt（1 轮≈1 天，每日销毁量）',
       btcStaked: 'Core Archive RPC ' + ADDR.BTCStake + ' candidateMap + 官方 Staking API 校准',
       coreStaked: 'Core Archive RPC ' + ADDR.CoreAgent + ' 历史余额 + 官方 Staking API 校准',
       activeValidators: 'Core Archive RPC ' + ADDR.Validator + ' getValidators()'
     },
     notes: {
-      burn: '按官方每轮奖励销毁 rewardsBurnt 累计，含 2026-09-03 硬分叉一次性大额销毁；与链上 Burn 预编译地址余额约 623 万口径不同',
+      burn: '每日销毁量取官方每轮 rewardsBurnt（含 2026-08-29~09-02 硬分叉集中销毁峰值）；官方接口自第 20746 轮（2026-10-20）起返回 0，图中按无新增上报记为 0；与链上 Burn 地址约 623 万静态余额口径不同',
       activeValidators: '链上实际出块验证者集合大小，设计上限 31 个；与 Staking API 活跃候选数口径不同'
     },
+    burnDailySeries,
     series: samples
   };
   const text = JSON.stringify(out);

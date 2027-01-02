@@ -777,7 +777,8 @@
   // ===== CORE 链上数据（每日错峰更新 1 次） =====
   function ocShortDate(d) { return String(d || '').slice(2); }
   const ONCHAIN_CHARTS = [
-    { key: 'burn', val: 'ocBurnValue', delta: 'ocBurnDelta', date: 'ocBurnDate', chart: 'ocBurnChart', color: '#ff9f0a', fmt: v => Math.round(v).toLocaleString('en-US') },
+    { key: 'burnDaily', seriesKey: 'burnDailySeries', val: 'ocBurnValue', delta: 'ocBurnDelta', date: 'ocBurnDate', chart: 'ocBurnChart',
+      color: '#ff9f0a', fmt: v => Math.round(v).toLocaleString('en-US'), scale: 'log', headline: 'reported' },
     { key: 'btcStaked', val: 'ocBtcValue', delta: 'ocBtcDelta', date: 'ocBtcDate', chart: 'ocBtcChart', color: '#0a84ff', fmt: v => Number(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) },
     { key: 'coreStaked', val: 'ocCoreValue', delta: 'ocCoreDelta', date: 'ocCoreDate', chart: 'ocCoreChart', color: '#bf5af2', fmt: v => Math.round(v).toLocaleString('en-US') },
     { key: 'activeValidators', val: 'ocNodeValue', delta: 'ocNodeDelta', date: 'ocNodeDate', chart: 'ocNodeChart', color: '#30d158', fmt: v => String(Math.round(v)), cap: 31 }
@@ -792,29 +793,42 @@
         '<line x1="' + L + '" y1="' + (H - B) + '" x2="' + (W - R) + '" y2="' + (H - B) + '" stroke="var(--line)" stroke-dasharray="4 4"/>' +
         '<circle cx="' + (W / 2) + '" cy="' + ((T + H - B) / 2) + '" r="5" fill="' + cfg.color + '"/>' +
         '<text x="' + (W / 2) + '" y="' + ((T + H - B) / 2 - 12) + '" text-anchor="middle" font-size="12" font-weight="700" fill="' + cfg.color + '">' + cfg.fmt(p.v) + '</text>' +
-        '<text x="' + (W / 2) + '" y="' + (H - 6) + '" text-anchor="middle" font-size="10" fill="var(--sub)">' + ocShortDate(p.date) + ' 快照 · 近一年逐日累积</text>' +
+        '<text x="' + (W / 2) + '" y="' + (H - 6) + '" text-anchor="middle" font-size="10" fill="var(--sub)">' + ocShortDate(p.date) + ' 快照 · 近一年逐日曲线</text>' +
         '</svg>';
     }
     const vals = points.map(p => p.v);
-    let min = Math.min.apply(null, vals), max = Math.max.apply(null, vals);
-    if (cfg.cap) { min = 0; max = cfg.cap; }
-    else if (max === min) { const pad = Math.abs(max) * 0.02 || 1; min -= pad; max += pad; }
-    else { const pad = (max - min) * 0.15; min -= pad; max += pad; }
-    const span = max - min;
-    const X = i => L + (i / (points.length - 1)) * (W - L - R);
-    const Y = v => T + ((max - v) / span) * (H - T - B);
-    const line = points.map((p, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ',' + Y(p.v).toFixed(1)).join(' ');
     const base = H - B;
+    const X = i => L + (i / (points.length - 1)) * (W - L - R);
+    let Y, gridVals, gridLabel = v => cfg.fmt(v);
+    if (cfg.scale === 'log') {
+      // 每日销毁量存在硬分叉千万级尖峰，用对数纵轴让常态日销毁量也清晰可见
+      const max = Math.max.apply(null, vals) || 1;
+      const logMax = Math.log10(max + 10);
+      Y = v => T + (1 - (v <= 0 ? 0 : Math.log10(v + 10) / logMax)) * (H - T - B);
+      const pos = vals.filter(v => v > 0).sort((a, b) => a - b);
+      const normal = pos.length ? pos[Math.floor(pos.length / 2)] : max;
+      gridVals = [max, normal, 0];
+      gridLabel = v => v === 0 ? '0（无上报）' : (v === normal && normal !== max ? '常态 ~' + cfg.fmt(v) : cfg.fmt(v));
+    } else {
+      let min = Math.min.apply(null, vals), max = Math.max.apply(null, vals);
+      if (cfg.cap) { min = 0; max = cfg.cap; }
+      else if (max === min) { const pad = Math.abs(max) * 0.02 || 1; min -= pad; max += pad; }
+      else { const pad = (max - min) * 0.15; min -= pad; max += pad; }
+      const span = max - min;
+      Y = v => T + ((max - v) / span) * (H - T - B);
+      gridVals = [max, (max + min) / 2, min];
+    }
+    const line = points.map((p, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ',' + Y(p.v).toFixed(1)).join(' ');
     const area = line + ' L' + X(points.length - 1).toFixed(1) + ',' + base + ' L' + X(0).toFixed(1) + ',' + base + ' Z';
     const gid = 'ocGrad_' + cfg.key;
     let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none">' +
       '<defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="0" y2="1">' +
       '<stop offset="0%" stop-color="' + cfg.color + '" stop-opacity=".28"/>' +
       '<stop offset="100%" stop-color="' + cfg.color + '" stop-opacity="0"/></linearGradient></defs>';
-    [max, (max + min) / 2, min].forEach(v => {
+    gridVals.forEach(v => {
       const y = Y(v);
       svg += '<line x1="' + L + '" y1="' + y.toFixed(1) + '" x2="' + (W - R) + '" y2="' + y.toFixed(1) + '" stroke="var(--line)" stroke-dasharray="3 4"/>';
-      svg += '<text x="' + (W - R - 2) + '" y="' + (y - 3).toFixed(1) + '" text-anchor="end" font-size="9" fill="var(--sub)">' + cfg.fmt(v) + '</text>';
+      svg += '<text x="' + (W - R - 2) + '" y="' + (y - 3).toFixed(1) + '" text-anchor="end" font-size="9" fill="var(--sub)">' + gridLabel(v) + '</text>';
     });
     if (cfg.cap) {
       const cy = Y(cfg.cap);
@@ -835,16 +849,28 @@
     const series = (j && Array.isArray(j.series)) ? j.series : [];
     const updDate = (j && (j.date || (j.latest && j.latest.date))) || '';
     const dateTxt = updDate ? ('近一年 · 更新 ' + updDate) : '数据加载中…';
+    const burnTotal = (j && j.latest && j.latest.burn !== undefined) ? j.latest.burn :
+      (series.length && series[series.length - 1].burn !== undefined ? series[series.length - 1].burn : null);
     for (const cfg of ONCHAIN_CHARTS) {
-      const pts = series.filter(p => p && p[cfg.key] !== null && p[cfg.key] !== undefined && isFinite(Number(p[cfg.key])))
-        .map(p => ({ date: p.date, v: Number(p[cfg.key]) }));
+      const src = (cfg.seriesKey && j && Array.isArray(j[cfg.seriesKey])) ? j[cfg.seriesKey] : series;
+      const valKey = cfg.seriesKey ? 'v' : cfg.key;
+      const pts = src.filter(p => p && p[valKey] !== null && p[valKey] !== undefined && isFinite(Number(p[valKey])))
+        .map(p => ({ date: p.date, v: Number(p[valKey]) }));
       const first = pts[0], last = pts[pts.length - 1];
       const valEl = $(cfg.val), deltaEl = $(cfg.delta), dateEl = $(cfg.date), chartEl = $(cfg.chart);
       if (!valEl || !chartEl) continue;
       if (dateEl) dateEl.textContent = dateTxt;
-      valEl.textContent = last ? cfg.fmt(last.v) : '数据加载中';
+      const reported = cfg.headline === 'reported'
+        ? ((j && j.latest && j.latest.burnDailyReported) || pts.slice().reverse().find(p => p.v > 0) || last)
+        : last;
+      valEl.textContent = reported ? cfg.fmt(reported.v) : '数据加载中';
       if (deltaEl) {
-        if (pts.length < 2) {
+        if (cfg.headline === 'reported') {
+          const total = burnTotal !== null && burnTotal !== undefined ? Math.round(burnTotal).toLocaleString('en-US') : '';
+          deltaEl.textContent = (total ? '近一年合计 ' + total + ' · ' : '') +
+            (reported ? '最近上报 ' + ocShortDate(reported.date) : '官方暂无上报');
+          deltaEl.className = 'oc-delta';
+        } else if (pts.length < 2) {
           deltaEl.textContent = cfg.cap && last ? '空缺 ' + Math.max(0, cfg.cap - Math.round(last.v)) + ' 个' : '';
         } else {
           const diff = last.v - first.v;
