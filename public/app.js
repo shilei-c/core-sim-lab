@@ -775,7 +775,7 @@
   }
 
   // ===== CORE 链上数据（每日错峰更新 1 次） =====
-  function ocShortDate(d) { return String(d || '').slice(5); }
+  function ocShortDate(d) { return String(d || '').slice(2); }
   const ONCHAIN_CHARTS = [
     { key: 'burn', val: 'ocBurnValue', delta: 'ocBurnDelta', date: 'ocBurnDate', chart: 'ocBurnChart', color: '#ff9f0a', fmt: v => Math.round(v).toLocaleString('en-US') },
     { key: 'btcStaked', val: 'ocBtcValue', delta: 'ocBtcDelta', date: 'ocBtcDate', chart: 'ocBtcChart', color: '#0a84ff', fmt: v => Number(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) },
@@ -792,7 +792,7 @@
         '<line x1="' + L + '" y1="' + (H - B) + '" x2="' + (W - R) + '" y2="' + (H - B) + '" stroke="var(--line)" stroke-dasharray="4 4"/>' +
         '<circle cx="' + (W / 2) + '" cy="' + ((T + H - B) / 2) + '" r="5" fill="' + cfg.color + '"/>' +
         '<text x="' + (W / 2) + '" y="' + ((T + H - B) / 2 - 12) + '" text-anchor="middle" font-size="12" font-weight="700" fill="' + cfg.color + '">' + cfg.fmt(p.v) + '</text>' +
-        '<text x="' + (W / 2) + '" y="' + (H - 6) + '" text-anchor="middle" font-size="10" fill="var(--sub)">' + p.date + ' 首日快照 · 逐日累积趋势</text>' +
+        '<text x="' + (W / 2) + '" y="' + (H - 6) + '" text-anchor="middle" font-size="10" fill="var(--sub)">' + ocShortDate(p.date) + ' 快照 · 近一年逐日累积</text>' +
         '</svg>';
     }
     const vals = points.map(p => p.v);
@@ -833,23 +833,24 @@
 
   function renderOnchain(j) {
     const series = (j && Array.isArray(j.series)) ? j.series : [];
-    const dateTxt = j && j.date ? ('更新 ' + j.date) : '数据加载中…';
+    const updDate = (j && (j.date || (j.latest && j.latest.date))) || '';
+    const dateTxt = updDate ? ('近一年 · 更新 ' + updDate) : '数据加载中…';
     for (const cfg of ONCHAIN_CHARTS) {
       const pts = series.filter(p => p && p[cfg.key] !== null && p[cfg.key] !== undefined && isFinite(Number(p[cfg.key])))
         .map(p => ({ date: p.date, v: Number(p[cfg.key]) }));
-      const last = pts[pts.length - 1];
+      const first = pts[0], last = pts[pts.length - 1];
       const valEl = $(cfg.val), deltaEl = $(cfg.delta), dateEl = $(cfg.date), chartEl = $(cfg.chart);
       if (!valEl || !chartEl) continue;
       if (dateEl) dateEl.textContent = dateTxt;
       valEl.textContent = last ? cfg.fmt(last.v) : '数据加载中';
       if (deltaEl) {
-        if (cfg.cap && last) deltaEl.textContent = '空缺 ' + Math.max(0, cfg.cap - Math.round(last.v)) + ' 个';
-        else if (pts.length < 2) deltaEl.textContent = '';
-        else {
-          const diff = last.v - pts[pts.length - 2].v;
+        if (pts.length < 2) {
+          deltaEl.textContent = cfg.cap && last ? '空缺 ' + Math.max(0, cfg.cap - Math.round(last.v)) + ' 个' : '';
+        } else {
+          const diff = last.v - first.v;
           const sign = Math.abs(diff) < 1e-9 ? '' : (diff > 0 ? '+' : '-');
-          deltaEl.textContent = (Math.abs(diff) < 1e-9 ? '较上次持平' : sign + cfg.fmt(Math.abs(diff)) + ' 较 ' + ocShortDate(pts[pts.length - 2].date)) +
-            (cfg.cap ? ' · 空缺 ' + Math.max(0, cfg.cap - Math.round(last.v)) + ' 个' : '');
+          deltaEl.textContent = (cfg.cap && last ? '空缺 ' + Math.max(0, cfg.cap - Math.round(last.v)) + ' 个 · ' : '') +
+            '近一年 ' + (Math.abs(diff) < 1e-9 ? '持平' : sign + cfg.fmt(Math.abs(diff)));
           deltaEl.className = 'oc-delta ' + signCls(diff);
         }
       }
@@ -859,7 +860,8 @@
 
   async function loadOnchain() {
     try {
-      const res = await fetch('data/onchain-history.json?t=' + Date.now(), { cache: 'no-store' });
+      let res = await fetch('data/onchain-year.json?t=' + Date.now(), { cache: 'no-store' });
+      if (!res.ok) res = await fetch('data/onchain-history.json?t=' + Date.now(), { cache: 'no-store' });
       if (!res.ok) throw new Error('HTTP ' + res.status);
       renderOnchain(await res.json());
     } catch (_) {

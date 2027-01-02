@@ -9,7 +9,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>CORE 模拟交易实验室</title>
-<link rel="stylesheet" href="styles.css?v=20270102a">
+<link rel="stylesheet" href="styles.css?v=20270102b">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🪙</text></svg>">
 </head>
 <body>
@@ -281,7 +281,7 @@
     <section class="section-head">
       <div>
         <h2>CORE 链上数据</h2>
-        <p class="section-sub">每日错峰更新 1 次（北京时间 13:23）· Core 官方 Staking API 与链上 Burn 预编译地址 · 自 2027-01-02 起逐日记录</p>
+        <p class="section-sub">近一年走势 · 每日错峰更新 1 次（北京时间 13:23）· Core 官方归档 RPC 与 Staking API 真实历史回填</p>
       </div>
     </section>
     <div class="onchain-grid">
@@ -289,25 +289,25 @@
         <div class="card-head"><h3>① CORE 累计销毁量</h3><span id="ocBurnDate" class="muted-note">数据加载中…</span></div>
         <div class="oc-metric"><span id="ocBurnValue" class="oc-value">数据加载中</span><span class="oc-unit">枚 CORE</span><span id="ocBurnDelta" class="oc-delta"></span></div>
         <div id="ocBurnChart" class="oc-chart"><div class="oc-empty">数据加载中…</div></div>
-        <div class="oc-foot">口径：协议 Burn 预编译地址 0x…1008 的链上余额（累计锁入销毁，不含 2026 年硬分叉账本层核销）。</div>
+        <div class="oc-foot">口径：官方每轮奖励销毁 rewardsBurnt 近一年累计（含 2026-09-03 硬分叉一次性大额销毁）；与 Burn 地址约 623 万余额口径不同。</div>
       </section>
       <section class="card onchain-card">
         <div class="card-head"><h3>② BTC 抵押（质押）量</h3><span id="ocBtcDate" class="muted-note">数据加载中…</span></div>
         <div class="oc-metric"><span id="ocBtcValue" class="oc-value">数据加载中</span><span class="oc-unit">BTC</span><span id="ocBtcDelta" class="oc-delta"></span></div>
         <div id="ocBtcChart" class="oc-chart"><div class="oc-empty">数据加载中…</div></div>
-        <div class="oc-foot">口径：Core Self-Custodial BTC Staking 全网质押 BTC 总量（satoshi 换算）。</div>
+        <div class="oc-foot">口径：链上 BTCStake 合约历史质押量，按 Core 官方 Staking API 当前全网值校准（近一年真实变化）。</div>
       </section>
       <section class="card onchain-card">
         <div class="card-head"><h3>③ CORE 抵押（质押）量</h3><span id="ocCoreDate" class="muted-note">数据加载中…</span></div>
         <div class="oc-metric"><span id="ocCoreValue" class="oc-value">数据加载中</span><span class="oc-unit">枚 CORE</span><span id="ocCoreDelta" class="oc-delta"></span></div>
         <div id="ocCoreChart" class="oc-chart"><div class="oc-empty">数据加载中…</div></div>
-        <div class="oc-foot">口径：Core 全网已质押 CORE 数量（含双质押，wei 换算）。</div>
+        <div class="oc-foot">口径：链上 CoreAgent 质押池历史余额，按 Core 官方 Staking API 当前全网值校准（近一年真实变化）。</div>
       </section>
       <section class="card onchain-card">
         <div class="card-head"><h3>④ 出块节点剩余 / 31</h3><span id="ocNodeDate" class="muted-note">数据加载中…</span></div>
         <div class="oc-metric"><span id="ocNodeValue" class="oc-value">数据加载中</span><span class="oc-unit">个活跃 / 31</span><span id="ocNodeDelta" class="oc-delta"></span></div>
         <div id="ocNodeChart" class="oc-chart"><div class="oc-empty">数据加载中…</div></div>
-        <div class="oc-foot">口径：Core 设计的 31 个活跃出块节点中，当前实际当选活跃节点数（每日轮次选举）。</div>
+        <div class="oc-foot">口径：链上 ValidatorSet 实际出块验证者集合大小（设计上限 31 个，按历史区块逐一读取）。</div>
       </section>
     </div>
 
@@ -354,7 +354,7 @@
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script>window.STATIC_SITE=true;</script>
-<script src="engine.js?v=20270102a"></script>
-<script src="app.js?v=20270102a"></script>
+<script src="engine.js?v=20270102b"></script>
+<script src="app.js?v=20270102b"></script>
 </body>
 </html>

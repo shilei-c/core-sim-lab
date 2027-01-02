@@ -1,7 +1,7 @@
 name: Update CORE on-chain stats daily
 
 # 每天错峰更新 1 次（UTC 05:23 = 北京 13:23），避开 15 分钟重建的 01/16/31/46 分及整点拥堵。
-# 采集：CORE 累计销毁量 / BTC 质押量 / CORE 质押量 / 活跃出块节点数（设计上限 31）。
+# 采集：CORE 累计销毁量 / BTC 质押量 / CORE 质押量 / 实际出块节点数（设计上限 31），续写近一年历史序列。
 on:
   schedule:
     - cron: '23 5 * * *'
@@ -34,7 +34,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add data/onchain-history.json docs/data/onchain-history.json
+          git add data/onchain-year.json docs/data/onchain-year.json data/onchain-history.json docs/data/onchain-history.json
           if git diff --cached --quiet; then
             echo "No on-chain data changes to commit"
             exit 0
